@@ -32,18 +32,12 @@ jobs:
           build-tools-version: "33.0.2"
           cache-disabled: "true"
 
-      - name: Install Capacitor dependencies
-        run: npm ci
-
-      - name: Sync Capacitor Android project
-        run: npx cap sync android
-
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
-      - name: Assemble debug APK
+      - name: Assemble debug APK (with JVM args)
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: ./gradlew --jvm-args "--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED" assembleDebug
 
       - name: Rename APK artifact
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Kyros-v1.0-debug.apk
