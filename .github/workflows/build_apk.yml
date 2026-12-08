@@ -10,41 +10,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Node.js 20
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: amyu/setup-android@v3
-        with:
-          sdk-version: "33"
-          build-tools-version: "33.0.2"
-          cache-disabled: "true"
+      - name: Install dependencies & sync Capacitor
+        run: |
+          npm install
+          npx cap sync android
 
-      - name: Make gradlew executable
-        run: chmod +x android/gradlew
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-      - name: Assemble debug APK (with JVM args)
-        working-directory: android
-        run: ./gradlew --jvm-args "--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED" assembleDebug
-
-      - name: Rename APK artifact
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Kyros-v1.0-debug.apk
-
-      - name: Upload APK artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: kyros-debug-apk
-          path: Kyros-v1.0-debug.apk
-          retention-days: 30
+          path: android/app/build/outputs/apk/debug/app-debug.apk
