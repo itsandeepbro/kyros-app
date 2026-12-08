@@ -8,8 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_SDK_ROOT: $HOME/android-sdk
 
     steps:
       - name: Checkout repository
@@ -27,15 +25,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Android SDK cmdline tools
-        run: |
-          mkdir -p $ANDROID_SDK_ROOT/cmdline-tools/latest
-          cd $ANDROID_SDK_ROOT/cmdline-tools/latest
-          curl -o tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-10406570_latest.zip"
-          unzip -q tools.zip
-          rm tools.zip
-          echo y | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager "platforms;android-33" "build-tools;33.0.2" || true
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install Capacitor dependencies
         run: npm ci
