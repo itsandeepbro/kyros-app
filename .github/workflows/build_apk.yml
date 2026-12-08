@@ -26,7 +26,11 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v2
+        uses: amyu/setup-android@v3
+        with:
+          install-path: $HOME/android-sdk
+          platforms: "android-33"
+          build-tools: "33.0.2"
 
       - name: Install Capacitor dependencies
         run: npm ci
