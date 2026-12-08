@@ -53,7 +53,7 @@ public class KyrosJsApi {
 
     public static KyrosJsApi getInstance() { return instance; }
 
-    private void postToWebview(String js) {
+    void postToWebview(String js) {
         if (webView == null) return;
         webView.post(() -> webView.evaluateJavascript(js, null));
     }
