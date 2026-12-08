@@ -24,6 +24,38 @@ public class KyrosAccessibilityService extends AccessibilityService {
     public static String lastScreenText = "";
     public static boolean bound = false;
 
+    public static boolean typeText(String text) {
+        if (instance != null) return instance.typeText(text);
+        return false;
+    }
+
+    public static boolean pressKey(String key) {
+        if (instance != null) return instance.pressKey(key);
+        return false;
+    }
+
+    public static String readScreen() {
+        if (instance != null) return instance.readScreen();
+        return "";
+    }
+
+    /* ---------- click ---------- */
+    public static boolean click(String label, float x, float y) {
+        if (instance != null) return instance.tap(label, x, y);
+        return false;
+    }
+
+    /* ---------- scroll ---------- */
+    public static boolean scroll(String direction) {
+        if (instance != null) return instance.swipe(direction);
+        return false;
+    }
+
+    /* ---------- wake word callback ---------- */
+    public static KyrosWakeWordService.WakeWordCallback getWakeWordCallback() {
+        return KyrosWakeWordService.onWakeWord;
+    }
+
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
@@ -32,8 +64,8 @@ public class KyrosAccessibilityService extends AccessibilityService {
     }
 
     @Override
-    public void onUnbind(Intent intent) {
-        super.onUnbind(intent);
+    public void onUnbind(Intent intent, boolean removedFromRecents, int flags) {
+        super.onUnbind(intent, removedFromRecents, flags);
         bound = false;
     }
 
@@ -136,12 +168,13 @@ public class KyrosAccessibilityService extends AccessibilityService {
         if (root == null) return null;
         int width = root.getBoundsInScreen().width();
         int height = root.getBoundsInScreen().height();
-        int px = Math.round(width * x / 100f);
-        int py = Math.round(height * y / 100f);
-        AccessibilityNodeInfo hit = root.findAccessibilityNodeInfosByViewId(null, null).isEmpty() ? null : null;
-        AccessibilityNodeInfo found = findPoint(root, px, py);
-        root.recycle();
-        return found;
+        int cx = root.getBoundsInScreen().centerX();
+        int cy = root.getBoundsInScreen().centerY();
+        int w = root.getBoundsInScreen().width();
+        int h = root.getBoundsInScreen().height();
+        Path path = new Path();
+        path.moveTo(cx, cy);
+        switch (direction) {
     }
 
     private AccessibilityNodeInfo findPoint(AccessibilityNodeInfo node, int px, int py) {

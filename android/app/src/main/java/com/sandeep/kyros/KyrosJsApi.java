@@ -212,10 +212,6 @@ public class KyrosJsApi {
         return false;
     }
     @JavascriptInterface
-    public void liveStart(String id, String app, String peer, boolean asOwner) {
-        Log.i(TAG, "liveStart " + app + " " + peer + " asOwner=" + asOwner);
-    }
-    @JavascriptInterface
     public void liveStop() {
         Log.i(TAG, "liveStop");
     }

@@ -46,6 +46,11 @@ public class KyrosWakeWordService extends Service implements RecognitionListener
 
     private static KyrosWakeWordService instance;
 
+    public interface WakeWordCallback {
+        void onWakeWord();
+    }
+    public static WakeWordCallback onWakeWord;
+
     public static KyrosWakeWordService getInstance() { return instance; }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean e) { this.enabled = e; if (!e && recognizer != null) stopListening(); }
@@ -199,6 +204,9 @@ public class KyrosWakeWordService extends Service implements RecognitionListener
                 Log.d(TAG, "WAKE WORD heard: " + m);
                 playChime();
                 injectWakeWord();
+                if (onWakeWord != null) {
+                    onWakeWord.onWakeWord();
+                }
                 return;
             }
         }
