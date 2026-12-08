@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Kyros</string>
+    <string name="title_activity_main">Kyros</string>
+    <string name="package_name">com.sandeep.kyros</string>
+    <string name="custom_url_scheme">com.sandeep.kyros</string>
+    <string name="wake_word_service">Kyros Wake Word Service</string>
+    <string name="wake_word_description">Listens for "Kyros" or "Hey Kyros"</string>
+    <string name="accessibility_service">Kyros Full Power Accessibility</string>
+    <string name="accessibility_description">Reads screens and drives apps on your spoken command</string>
+    <string name="channel_ww_id">com.sandeep.kyros.wake_word</string>
+    <string name="channel_ww_name">Kyros Wake Word</string>
+    <string name="channel_tts_id">com.sandeep.kyros.tts</string>
+    <string name="channel_tts_name">Kyros TTS</string>
+</resources>

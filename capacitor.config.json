@@ -1,0 +1,24 @@
+{
+  "appId": "com.sandeep.kyros",
+  "appName": "Kyros",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#07111F",
+    "webContentsDebuggingEnabled": true,
+    "builtInJavaEnabled": true,
+    "domStorageEnabled": true,
+    "databaseEnabled": true,
+    "geolocationEnabled": false,
+    "userAgent": "Kyros/1.0"
+  }
+}

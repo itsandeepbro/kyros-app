@@ -1,0 +1,17 @@
+{
+  "name": "kyros",
+  "version": "1.0.0",
+  "description": "Kyros - standalone native Android AI assistant (no Python server)",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'www/ is static - no build step required'",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:build": "cd android && ./gradlew assembleDebug"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  }
+}

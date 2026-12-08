@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Kyros</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--c:#3de0f5;--c2:#a8f3ff;--bg:#05090d;--pn:#09131a;--amb:#f5a35c;--red:#ff5a4a;--tx:#d7f6fb;--mix:#0b1a22;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+/* v1.1 (viewer): the blue/ember/ice palettes are deleted - CYAN only, fixed. */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--tx);font-family:'Rajdhani','Segoe UI',sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none;
+background-image:linear-gradient(color-mix(in srgb,var(--c) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,transparent) 1px,transparent 1px);background-size:56px 56px}
+.mono{font-family:'Share Tech Mono',ui-monospace,monospace;letter-spacing:.14em}
+.ac{color:var(--c)}
+.app{position:relative;z-index:1;max-width:none;margin:0;padding:16px 16px 30px;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.hd{display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+.hd div{display:flex;flex-direction:column;gap:3px}.hd .r{text-align:right}
+.big{font-size:19px;font-weight:400}.sm{font-size:11px;color:color-mix(in srgb,var(--c) 55%,#fff0)}
+.r .sm{color:var(--c)}
+.hello{text-align:center;margin:34px 0 22px;min-height:78px}
+h1{font-size:clamp(28px,9vw,40px);font-weight:600;line-height:1.1}
+#sub{margin-top:8px;font-size:18px;color:#bfe3ea}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabs button{font:inherit;font-family:'Share Tech Mono',monospace;letter-spacing:.12em;font-size:12px;color:#8fb6bf;background:var(--pn);border:0;padding:14px 4px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));display:flex;align-items:center;justify-content:center;gap:6px;transition:.25s}
+.tabs button i{width:9px;height:9px;background:var(--k)}
+.tabs button.on{background:var(--c2);color:#031014}
+.rx{position:relative;width:100%;aspect-ratio:1;margin:26px 0 18px}
+.rx svg{width:100%;height:100%;opacity:.3;transition:opacity 1.4s;overflow:visible}
+body.go .rx svg{opacity:1}
+.sp,.rv,.rv2{transform-box:fill-box;transform-origin:center}
+.sp{animation:spin 60s linear infinite}.rv{animation:spin 14s linear infinite reverse}.rv2{animation:spin 26s linear infinite}
+body:not(.go) .sp,body:not(.go) .rv,body:not(.go) .rv2{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ln{fill:none;stroke:var(--c)}
+.sg{fill:color-mix(in srgb,var(--c) 32%,var(--mix));transition:fill .35s,filter .35s}
+.sg.hot,.sg.boot{fill:var(--c2);filter:drop-shadow(0 0 9px var(--c))}
+.core{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.ring{width:39%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+background:radial-gradient(circle,#02070a 45%,color-mix(in srgb,var(--c) 28%,#02070a));border:2px solid color-mix(in srgb,var(--c2) 55%,transparent);
+box-shadow:0 0 26px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 22px color-mix(in srgb,var(--c) 35%,transparent);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+body.go .ring{animation:br 3.2s ease-in-out infinite}
+@keyframes br{50%{box-shadow:0 0 44px var(--c),inset 0 0 30px color-mix(in srgb,var(--c) 55%,transparent)}}
+.hit .ring{transform:scale(1.1)}
+.ring small{font-size:9px;color:#8fb6bf;letter-spacing:.18em}
+#num{font-size:min(11.5vw,50px);font-weight:400;color:#fff;text-shadow:0 0 14px var(--c)}
+.pn{background:var(--pn);border:1px solid color-mix(in srgb,var(--c) 22%,transparent);margin-top:16px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.pn>header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid color-mix(in srgb,var(--c) 22%,transparent);font-size:17px;letter-spacing:.08em}
+.pn>header em{font-style:normal;font-family:'Share Tech Mono',monospace;color:var(--c);font-size:13px;margin-right:10px}
+.bd{font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:.1em;color:var(--amb);border:1px solid var(--amb);padding:6px 10px}
+#log{flex:1;min-height:55vh;overflow-y:auto;padding:12px 16px;font-family:'Share Tech Mono',monospace;font-size:13px;line-height:1.6;color:#bfe3ea;-webkit-user-select:text;user-select:text}
+#log .u{color:var(--c2)}#log .j::before{content:"KYROS: ;color:var(--c)}
+.in{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;border-top:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+.in span{color:var(--c);font-family:'Share Tech Mono',monospace}
+.in input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:16px 'Share Tech Mono',monospace;padding:10px 0;-webkit-user-select:text;user-select:text}
+.in input:focus-visible{outline:0}
+.in button{font:12px 'Share Tech Mono',monospace;letter-spacing:.12em;background:var(--c);color:#031014;border:0;padding:11px 14px}
+.sw{position:absolute;top:0;bottom:0;width:2px;background:var(--c);box-shadow:0 0 14px var(--c);animation:sw 6s linear infinite;opacity:0}
+body.go .sw{opacity:.85}
+@keyframes sw{from{left:0}to{left:100%}}
+@keyframes pl{50%{transform:scale(1.7);opacity:.5}}
+#st{position:fixed;inset:0;z-index:20;background:rgba(3,8,12,.84);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .8s,visibility .8s}
+#st.x{opacity:0;visibility:hidden}
+#go{position:relative;width:132px;height:132px;border-radius:50%;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#02070a);color:#fff;font:600 24px 'Share Tech Mono',monospace;letter-spacing:.14em;box-shadow:0 0 30px color-mix(in srgb,var(--c) 45%,transparent)}
+#go::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px solid var(--c);animation:ping 2s ease-out infinite}
+@keyframes ping{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}
+#st p{font-size:12px;color:#8fb6bf}
+@media (prefers-reduced-motion:reduce){.sp,.rv,.rv2,.sw,body.go .ring{animation:none!important}}
+
+/* ===== ADDITIONS (wiring): settings panel + gear button ===== */
+/* v1.1 sizing: the terminal panel stretches to fill the phone viewport
+   (the .app column is 100dvh tall), so the log uses the space offered. */
+.rx + .pn{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+/* v1.1: while CONNECTED (body.go) the reactor glows noticeably harder -
+   stronger ring shadow, a higher breathing peak, brighter segment
+   drop-shadows. Disconnected keeps his original calm glow untouched. */
+body.go .ring{box-shadow:0 0 46px color-mix(in srgb,var(--c) 75%,transparent),0 0 96px color-mix(in srgb,var(--c) 32%,transparent),inset 0 0 34px color-mix(in srgb,var(--c) 60%,transparent);animation:brLive 3.2s ease-in-out infinite}
+@keyframes brLive{50%{box-shadow:0 0 84px var(--c),0 0 150px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 50px color-mix(in srgb,var(--c) 85%,transparent)}}
+body.go .sg{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 85%,transparent))}
+body.go .sg.hot{filter:drop-shadow(0 0 18px var(--c))}
+/* v1.2: slow IDLE motion while OFFLINE. His original rules pause the
+   rings whenever body.go is absent, which made the reactor look frozen
+   until Connect. These overrides (same selectors, later in the sheet)
+   restart the same spin keyframes at much longer durations - roughly
+   4-8x slower - so the reactor always breathes. While LIVE (body.go)
+   none of these apply: his original full-speed 60s/14s/26s animations
+   and the stronger brLive glow above stay exactly as they were. */
+body:not(.go) .sp{animation:spin 240s linear infinite}
+body:not(.go) .rv{animation:spin 110s linear infinite reverse}
+body:not(.go) .rv2{animation:spin 170s linear infinite}
+#gearBtn{background:var(--pn);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);color:var(--c);width:36px;height:36px;font-size:17px;cursor:pointer;flex:none}
+.setLbl{font-family:'Share Tech Mono',monospace;letter-spacing:.14em;font-size:11px;color:var(--c);margin:18px 0 6px}
+.setBody{padding:6px 16px 16px;font-family:'Share Tech Mono',monospace;font-size:13px;line-height:1.65;color:#bfe3ea}
+.setBody .setLbl:first-child{margin-top:4px}
+.setRow{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.setBtn{font:12px 'Share Tech Mono',monospace;letter-spacing:.12em;background:var(--c);color:#031014;border:0;padding:10px 13px;cursor:pointer}
+.setBtn.alt{background:var(--pn);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+#setPanel input[type=password]{flex:1;min-width:180px;background:transparent;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);color:#fff;font:14px 'Share Tech Mono',monospace;padding:10px}
+#fpCure{color:#8fb6bf;font-size:12px}
+#setClose{cursor:pointer}
+
+/* ===== v1.3 POLISH =====
+   Refinement only, inside his design language: an even spacing rhythm,
+   consistent type, comfortable touch targets, tidy aligned switches,
+   cleaner glow rendering and smoother animation at full width.
+   No layout, order, position or element changes - every rule below
+   only adjusts spacing values, minimum sizes, rendering hints or
+   letter/line rhythm of elements that already exist. */
+body{-webkit-font-smoothing:antialiased;overflow-x:clip}
+.hd .big{line-height:1.15}
+.pn>header{line-height:1.2}
+.hello{margin:36px 0 24px}
+.tabs button{min-height:48px}
+.in button{min-height:44px}
+.setBtn{min-height:44px}
+#gearBtn{width:40px;height:40px}
+.bd{padding:8px 12px}
+.setBody{line-height:1.6}
+.setLbl{margin:20px 0 8px}
+.setRow{margin:8px 0}
+#orbSw{min-width:64px;text-align:center}
+.sp,.rv,.rv2{will-change:transform}
+body.go .ring{will-change:box-shadow}
+.ring small{letter-spacing:.14em}
+
+/* ===== v1.4: SETTINGS FULL-SCREEN + RESPONSIVE SIZING =====
+   Settings stops being an in-page panel under the terminal: like
+   Lyra's settings screen it takes over the whole screen, scrolls on
+   its own, and leaves through its CLOSE badge (the back action).
+   All settings content and wiring are unchanged. */
+#setPanel{position:fixed;inset:0;z-index:60;margin:0;border:0;clip-path:none;overflow-y:auto;overscroll-behavior:contain;
+background:var(--bg);background-image:linear-gradient(color-mix(in srgb,var(--c) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,transparent) 1px,transparent 1px);background-size:56px 56px}
+#setPanel>header{position:sticky;top:0;z-index:2;background:var(--pn)}
+#setPanel .setBody{max-width:680px;margin:0 auto;padding-bottom:40px}
+
+/* Responsive sizing - the YouTube-app rule: the layout is driven by
+   the screen it lands on. Key sizes use clamp()/viewport units, the
+   reactor is sized by width AND height so it can never overflow a
+   small screen, and the terminal log takes a viewport share. His
+   layout, order and design are untouched. */
+.app{padding:clamp(12px,3.5vw,20px) clamp(12px,4vw,22px) clamp(20px,4dvh,34px)}
+.big{font-size:clamp(16px,4.8vw,21px)}
+.hello{margin:clamp(14px,3.2dvh,36px) 0 clamp(10px,2.4dvh,24px);min-height:clamp(56px,10dvh,78px)}
+h1{font-size:clamp(26px,8.5vw,42px)}
+#sub{font-size:clamp(15px,4.3vw,19px)}
+.rx{width:min(100%,46dvh);align-self:center;margin:clamp(10px,2.2dvh,26px) 0 clamp(8px,1.8dvh,18px)}
+.pn>header{font-size:clamp(15px,4.2vw,18px)}
+#log{height:clamp(170px,34dvh,440px);min-height:0;font-size:clamp(12px,3.3vw,14px)}
+/* the core sub-line ("OFFLINE · MOOD: CALM") must stay on one line
+   inside the ring even on a 360px phone, where the ring is ~115px wide */
+#coreSub{font-size:clamp(7px,2.1vw,9px);letter-spacing:.08em}
+@media (min-width:700px){.app{max-width:680px;margin:0 auto}.rx{width:min(100%,42dvh)}}
+
+/* ===== v1.5: FULL RESPONSIVE PASS (Prince's doctrine, applied properly) =====
+   Not just shrink/grow: flexible units everywhere (%/vw/vh/dvh/rem/
+   clamp()), real media-query bands at his breakpoints (mobile
+   <=600px, tablet 601-1024px, wide >=1025px) with per-band layout
+   changes, Flexbox/Grid structure (already the skeleton: .app/.hd/
+   .in/.setRow are flex, .tabs/.core are grid), touch targets >=44px
+   in every band, and the reactor/glow capped per band so the HUD
+   adapts instead of merely scaling. His layout, order and design are
+   untouched - this block only re-drives the sizing mechanics, and it
+   supersedes the v1.4 >=700px band where they overlap. */
+/* fluid leftovers from the fixed-px base: micro type and badges now
+   ride the viewport like everything else */
+.sm{font-size:clamp(.625rem,2.8vw,.75rem)}
+.bd{font-size:clamp(.6875rem,3vw,.8125rem)}
+.ring small{font-size:clamp(.5rem,2.3vw,.625rem)}
+/* touch: every interactive target >=44px in EVERY band (the theme
+   tabs were already 48px and the buttons 44px since v1.3; the gear
+   was 40px and the CLOSE badge ~32px - both fixed here). The MIC
+   status line is tappable too (it requests the permission): its hit
+   area grows via padding cancelled out by negative margins, so the
+   header layout does not move a pixel. */
+#gearBtn{width:44px;height:44px}
+.bd{min-height:44px;display:inline-flex;align-items:center}
+#micLine{cursor:pointer;padding:.45rem .2rem;margin:-.45rem -.2rem}
+/* MOBILE band (<=600px): his single column, tightest rhythm, the
+   reactor yields more height to the terminal on short screens */
+@media (max-width:600px){
+ .app{padding:clamp(.625rem,3vw,1rem) clamp(.625rem,3.5vw,1rem) clamp(1rem,3.5dvh,1.875rem)}
+ .tabs{gap:.3125rem}
+ .tabs button{font-size:clamp(.6875rem,3.2vw,.75rem);padding:.75rem .125rem}
+ .hello{min-height:clamp(3rem,9dvh,4.875rem)}
+ .rx{width:min(100%,44dvh)}
+ .pn>header{padding:.75rem .875rem}
+ #log{height:clamp(10rem,32dvh,25rem)}
+ #setPanel .setBody{padding:.375rem .875rem 2.25rem}
+}
+/* TABLET band (601-1024px): a wider centred column, larger type, the
+   reactor capped by height, the terminal and Settings use the extra
+   width instead of stretching the phone layout */
+@media (min-width:601px) and (max-width:1024px){
+ .app{max-width:47.5rem;margin:0 auto;padding-inline:clamp(1.125rem,3vw,1.75rem)}
+ .big{font-size:1.25rem}
+ h1{font-size:clamp(2.125rem,6vw,2.75rem)}
+ .tabs button{font-size:.8125rem}
+ .rx{width:min(100%,44dvh)}
+ #log{height:clamp(15rem,36dvh,32.5rem);font-size:.875rem}
+ #setPanel .setBody{max-width:47.5rem}
+}
+/* WIDE band (>=1025px, laptops/desktops/landscape): the column stops
+   growing and centres, the reactor gets a hard cap, the terminal
+   takes a bigger share, and the live glow is allowed to spread a
+   little further on the big screen */
+@media (min-width:1025px){
+ .app{max-width:55rem;margin:0 auto}
+ .hello{margin-top:clamp(1.25rem,4dvh,2.75rem)}
+ h1{font-size:clamp(2.375rem,4vw,2.875rem)}
+ .rx{width:min(35rem,48dvh)}
+ #log{height:clamp(17.5rem,40dvh,35rem);font-size:.90625rem}
+ #setPanel .setBody{max-width:55rem}
+ body.go .sg.hot{filter:drop-shadow(0 0 22px var(--c))}
+}
+
+/* ===== v1.6: SMALLER ELEMENTS (Prince's order) =====
+   The whole composition steps down a notch in every band: the
+   reactor takes ~11-14% less of the height budget, headings, panel
+   titles and log text drop a size, and the vertical rhythm tightens.
+   His layout, order and design are untouched, and NO interactive
+   target shrinks: the v1.3/v1.5 minimum heights (tabs 48px, buttons
+   and gear and CLOSE badge 44px) all stay in force - only the visual
+   size of non-interactive elements and the spacing between them
+   changes. The core sub-line shrinks with the ring so it still sits
+   on one line inside it. */
+.big{font-size:clamp(15px,4.4vw,19px)}
+.hello{margin:clamp(10px,2.6dvh,30px) 0 clamp(8px,2dvh,20px);min-height:clamp(48px,9dvh,70px)}
+h1{font-size:clamp(23px,7.6vw,36px)}
+#sub{font-size:clamp(14px,4vw,17px)}
+.rx{width:min(100%,40dvh);margin:clamp(8px,1.8dvh,20px) 0 clamp(6px,1.5dvh,14px)}
+#num{font-size:min(10.5vw,45px)}
+#coreSub{font-size:clamp(6px,1.8vw,8px);letter-spacing:.06em}
+.pn{margin-top:12px}
+.pn>header{font-size:clamp(13px,3.8vw,16px);padding:11px 14px}
+.pn>header em{font-size:12px}
+#log{height:clamp(160px,32dvh,420px);font-size:clamp(11px,3vw,13px)}
+.setLbl{font-size:10px}
+.setBody{font-size:12px}
+@media (max-width:600px){
+ .rx{width:min(100%,38dvh)}
+ #log{height:clamp(9.5rem,30dvh,24rem)}
+ .tabs button{padding:.625rem .125rem}
+}
+@media (min-width:601px) and (max-width:1024px){
+ h1{font-size:clamp(1.875rem,5.4vw,2.375rem)}
+ .rx{width:min(100%,39dvh)}
+ #log{height:clamp(14rem,34dvh,30rem);font-size:.8125rem}
+}
+@media (min-width:1025px){
+ h1{font-size:clamp(2.125rem,3.6vw,2.5rem)}
+ .rx{width:min(31rem,42dvh)}
+ #log{height:clamp(16.5rem,38dvh,33rem);font-size:.85rem}
+}
+
+/* ===== v1.7: COLOUR ONLY IN SETTINGS + HALF-SIZE REACTOR, SITTING HIGHER =====
+   Three orders from Prince:
+   (1) Colour change lives ONLY in Settings: the main-screen palette
+       tabs are removed from the HTML above, the voice theme-change
+       tool is deleted (24 -> 23 tools) and the typed palette words no longer
+       switch locally. The saved theme itself, the orb colour and the
+       live glow colour all keep working exactly as before - only the
+       change-points outside Settings are gone. With the tab row gone
+       the reactor simply follows the greeting; no empty strip remains.
+   (2) The reactor is HALF its v1.6 diameter in every band: the dvh
+       budgets halve (40->20 base, 38->19 mobile, 39->19.5 tablet,
+       42->21 wide; the wide rem cap 31rem -> 15.5rem) and a 50% width
+       guard joins them. The reactor becomes a size container, so the
+       ring's number and labels ride in cqw units and scale exactly
+       with it (the older px/clamp rules stay underneath as fallbacks
+       for WebViews without container units); the ring widens a touch
+       (39% -> 42% - still well inside the inner dashed SVG circle) so
+       the one-line sub-line fits the smaller ring. Glow radii halve
+       with the reactor; the live brLive glow stays clearly stronger
+       than the idle glow, as before.
+   (3) The composition sits higher and takes less height: the
+       greeting's margins/min-height, the reactor's top margin and the
+       header's bottom padding all shrink, and the freed space flows
+       into the terminal panel (flex:1), so more of the message area
+       is on the first screen. Layout order and design untouched. */
+.rx{width:min(50%,20dvh);margin:clamp(2px,.6dvh,8px) 0 clamp(4px,1dvh,10px);container-type:inline-size}
+.hello{margin:clamp(6px,1.5dvh,16px) 0 clamp(4px,1dvh,10px);min-height:clamp(38px,6.5dvh,54px)}
+.hd{padding-bottom:8px}
+.pn{margin-top:6px}
+.ring{width:42%;box-shadow:0 0 13px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 11px color-mix(in srgb,var(--c) 35%,transparent)}
+#num{font-size:10.5cqw}
+.ring small{font-size:max(5px,3cqw);letter-spacing:.1em}
+#coreSub{font-size:max(3.8px,3.1cqw);letter-spacing:.03em;white-space:nowrap}
+.sg.hot,.sg.boot{filter:drop-shadow(0 0 5px var(--c))}
+@keyframes br{50%{box-shadow:0 0 22px var(--c),inset 0 0 15px color-mix(in srgb,var(--c) 55%,transparent)}}
+body.go .ring{box-shadow:0 0 23px color-mix(in srgb,var(--c) 75%,transparent),0 0 48px color-mix(in srgb,var(--c) 32%,transparent),inset 0 0 17px color-mix(in srgb,var(--c) 60%,transparent)}
+@keyframes brLive{50%{box-shadow:0 0 42px var(--c),0 0 75px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 25px color-mix(in srgb,var(--c) 85%,transparent)}}
+body.go .sg{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 85%,transparent))}
+body.go .sg.hot{filter:drop-shadow(0 0 9px var(--c))}
+@media (max-width:600px){
+ .rx{width:min(50%,19dvh)}
+}
+@media (min-width:601px) and (max-width:1024px){
+ .rx{width:min(50%,19.5dvh)}
+}
+@media (min-width:1025px){
+ .hello{margin-top:clamp(.5rem,1.5dvh,1rem)}
+ .rx{width:min(15.5rem,21dvh)}
+ body.go .sg.hot{filter:drop-shadow(0 0 11px var(--c))}
+}
+
+/* ===== v1.8: SMALLER TERMINAL (Prince's order - our chosen proportion) =====
+   The terminal shrinks to a supporting strip instead of the main
+   event. Two mechanics change: (1) the log's height drops to roughly
+   26dvh - at 412x915 that is ~238px (from the 413px the flex growth
+   produced in v1.7), room for about 10-12 lines of conversation;
+   (2) the panel and the log STOP flex-growing (.rx + .pn and #log
+   were flex:1 since the base rules, which is what stretched the log
+   to fill the 100dvh column in the first place) - the panel now
+   sizes to its content, so with the half-size reactor the whole main
+   screen (header, greeting, reactor, terminal panel AND the command
+   bar inside it) fits on the first screen without scrolling. The log
+   still scrolls internally for long conversations, exactly as
+   before. The panel's internal padding tightens a notch to match
+   the smaller scale. Tablet caps at 300px, wide at 320px. Layout
+   order and design untouched. */
+.rx + .pn{flex:0 1 auto}
+#log{flex:0 1 auto;height:clamp(150px,26dvh,240px);padding:10px 14px}
+.pn>header{padding:9px 13px}
+@media (min-width:601px) and (max-width:1024px){
+ #log{height:clamp(220px,28dvh,300px)}
+}
+@media (min-width:1025px){
+ #log{height:clamp(240px,30dvh,320px)}
+}
+
+/* ===== v1.9: FIT ANY DEVICE (Prince's order) =====
+   The screen decides the layout, not fixed sizes. JS, wiring, design
+   language and element order are untouched - this block only re-drives
+   sizing. (1) The app is exactly one screen tall (100dvh minus safe
+   areas, vh fallback) and the terminal takes ALL the leftover space, so
+   nothing is stranded and nothing scrolls on the main screen. (2) The
+   reactor is sized by BOTH width and height of the device. (3) Landscape
+   / wide screens (phone landscape, tablet, laptop, TV) switch to two
+   columns: greeting + reactor left, terminal right. (4) Notch/cutout
+   safe areas respected on all four sides. (5) Tiny screens (<=359px)
+   get 2-column theme tabs and full-width inputs. Tune the reactor with
+   --rxP (portrait) and --rxL (landscape) below. */
+:root{
+ --appH:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+ --rxP:min(56vw,28vh,24rem);   /* reactor diameter, portrait/single column */
+ --rxL:min(40vw,52vh,34rem);   /* reactor diameter, landscape/two column  */
+}
+@supports (height:100dvh){
+ :root{
+  --appH:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  --rxP:min(56vw,28dvh,24rem);
+  --rxL:min(40vw,52dvh,34rem);
+ }
+}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:0}
+
+/* ---- SINGLE COLUMN (phones, portrait tablets, narrow windows) ---- */
+.app{
+ display:flex;flex-direction:column;
+ height:var(--appH);min-height:34rem;
+ max-width:52rem;margin:0 auto;width:100%;
+ padding-top:clamp(8px,1.6dvh,18px);
+ padding-bottom:clamp(8px,1.6dvh,18px);
+ padding-left:max(clamp(10px,3.5vw,22px),env(safe-area-inset-left,0px));
+ padding-right:max(clamp(10px,3.5vw,22px),env(safe-area-inset-right,0px));
+}
+.hd,.hello{flex:none}
+.hd{gap:8px}
+.hd>div{min-width:0}
+.rx{flex:none;width:var(--rxP);align-self:center}
+.rx + .pn{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.rx + .pn>header,.rx + .pn .in{flex:none}
+#log{flex:1 1 0;height:auto;min-height:55vh;max-height:none}
+.in input{min-width:0}
+
+/* ---- TWO COLUMNS (landscape phone, tablet, laptop, desktop, TV) ---- */
+@media (min-width:640px) and (min-aspect-ratio:11/10){
+ .app{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  grid-template-rows:auto auto minmax(0,1fr);
+  column-gap:clamp(16px,3vw,44px);
+  max-width:100rem;min-height:20rem;
+ }
+ .hd{grid-column:1/-1}
+ .hello{grid-column:1;grid-row:2;align-self:end;text-align:center}
+ h1{font-size:clamp(20px,min(3.4vw,7dvh),46px)}
+ #sub{font-size:clamp(13px,min(1.8vw,3.4dvh),20px)}
+ .rx{grid-column:1;grid-row:3;align-self:center;justify-self:center;width:var(--rxL)}
+ .rx + .pn{grid-column:2;grid-row:2/4;margin-top:6px}
+}
+
+/* ---- Big screens: bigger type so it does not look tiny ---- */
+@media (min-width:1600px){
+ .big{font-size:1.25rem}.sm{font-size:.8rem}
+ #log,.setBody{font-size:1rem}
+ .pn>header{font-size:1.1rem}
+ .in input{font-size:1.05rem}
+}
+@media (min-width:2200px){
+ html{font-size:20px}
+ .app{max-width:120rem}
+}
+
+/* ---- Tiny phones / narrow split-screen ---- */
+@media (max-width:359px){
+ #setTabs{grid-template-columns:repeat(2,1fr)}
+ #setPanel input[type=password]{min-width:0;flex-basis:100%}
+ .in button{padding:11px 10px}
+}
+#setPanel input[type=password]{min-width:min(180px,100%)}
+.setRow>span{min-width:0;overflow-wrap:anywhere}
+#setPanel .setBody{padding-left:max(.875rem,env(safe-area-inset-left,0px));padding-right:max(.875rem,env(safe-area-inset-right,0px))}
+
+/* ===== v2.0: VOICE-REACTIVE REACTOR, STATUS CHIPS, READABLE TERMINAL,
+   TIDY SETTINGS, ACCESSIBILITY (Prince's order: items 2-7) ===== */
+
+/* --- 2. reactor reacts to voice: --lv (0..1) is set from JS each frame
+   from Kyros's playback level (speaking) or the mic level (listening).
+   Only cheap properties move: a transform on .core, the number's glow,
+   the SVG's opacity. Reduced-motion users get no scaling. --- */
+.rx{--lv:0}
+.core{transform:scale(calc(1 + var(--lv)*.09));will-change:transform}
+body.go .rx svg{opacity:calc(.88 + var(--lv)*.12);transition:opacity .12s linear}
+#num{text-shadow:0 0 calc(14px + var(--lv)*20px) var(--c)}
+body[data-mode=speaking] .ring{border-color:var(--c2)}
+@media (prefers-reduced-motion:reduce){.core{transform:none!important}}
+
+/* --- 3. legible status: chips with dots instead of 6px text --- */
+.sm{color:color-mix(in srgb,var(--c) 78%,#fff0)}
+.ring small{font-size:max(7px,3.6cqw)}
+#coreSub{font-size:max(8px,4.4cqw);letter-spacing:.06em;color:var(--c2)}
+.hd{flex-wrap:wrap;row-gap:8px}
+.hd>:nth-child(1){order:1}
+.hd>.r{order:2}
+.hd .chips{order:3;flex:0 0 100%;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.chip{position:relative;display:inline-flex;align-items:center;gap:7px;font-family:'Share Tech Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.1em;line-height:1;color:var(--tx);background:var(--pn);border:1px solid color-mix(in srgb,var(--c) 28%,transparent);padding:7px 10px;min-height:28px;cursor:pointer}
+.chip::after{content:"";position:absolute;inset:-8px -3px} /* 44px touch area */
+span.chip{cursor:default}span.chip::after{display:none}
+.chip>i,.dot{width:8px;height:8px;border-radius:50%;background:#7b8f95;flex:none;display:inline-block}
+.chip[data-s=ok]>i,.dot[data-s=ok]{background:#4be3a0;box-shadow:0 0 6px #4be3a0}
+.chip[data-s=warn]>i,.dot[data-s=warn]{background:var(--amb)}
+.chip[data-s=bad]>i,.dot[data-s=bad]{background:var(--red);box-shadow:0 0 6px var(--red)}
+@media (min-width:640px) and (min-aspect-ratio:11/10){
+ .hd{flex-wrap:nowrap;align-items:center}
+ .hd .chips{order:2;flex:0 1 auto;justify-content:center}
+ .hd>.r{order:3}
+}
+
+/* --- 4. (v1.1 viewer: the water-ripple background is removed
+   entirely - no canvas, no simulation, no toggle.) --- */
+
+/* --- 5. terminal: role label + time on every line, left rule per role --- */
+#log>div{margin:0 0 8px;padding:2px 0 2px 10px;border-left:2px solid transparent;overflow-wrap:anywhere}
+#log .u{color:var(--c2);border-left-color:var(--c2)}
+#log .j{color:var(--tx);border-left-color:var(--c)}
+#log .s{color:#8db2bb;border-left-color:color-mix(in srgb,var(--amb) 55%,transparent);font-size:.92em}
+#log .j::before,#log .u::before{display:block;font-size:.8em;letter-spacing:.14em;margin-bottom:1px}
+#log .j::before{content:"KYROS   attr(data-t);color:var(--c)}
+#log .u::before{content:"YOU  " attr(data-t);color:var(--c2)}
+#log .s::before{content:attr(data-t) "  SYS  ";color:var(--amb);font-size:.85em;letter-spacing:.1em}
+#log:empty::before{content:"No messages yet. Type a command below, or tap the reactor and talk.";display:block;padding:8px 2px;color:#7fa3ac}
+.hdBtn,button.bd{position:relative;font-family:'Share Tech Mono',monospace;letter-spacing:.12em;cursor:pointer;background:transparent}
+.hdBtn{font-size:11px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);padding:0 10px;min-height:30px}
+.hdBtn::after{content:"";position:absolute;inset:-8px -4px}
+button.bd{font-size:clamp(.6875rem,3vw,.8125rem)}
+
+/* --- 6. Settings: collapsible sections with status dots and values --- */
+.setLbl{font-size:12px}
+.setSec{border-bottom:1px solid color-mix(in srgb,var(--c) 16%,transparent)}
+.setSec>summary.setLbl{display:flex;align-items:center;gap:10px;margin:0;padding:12px 2px;min-height:48px;cursor:pointer;list-style:none;letter-spacing:.14em}
+.setSec>summary::-webkit-details-marker{display:none}
+.setSec>summary::after{content:"+";margin-left:6px;color:var(--c);font-size:16px;width:14px;text-align:center}
+.setSec[open]>summary::after{content:"\2212"}
+.sv{margin-left:auto;color:#9cc3cb;letter-spacing:.1em;font-size:11px;text-align:right}
+.secBody{padding:2px 2px 14px}
+.okTxt{color:#4be3a0}.badTxt{color:#ff8c80}
+#selfOut{margin-top:8px;font-size:12px;color:#bfe3ea}
+#selfOut div{padding:2px 0}
+.setBtn.done{background:#4be3a0}
+#keyTestOut{font-size:12px}
+
+/* --- 7. accessibility: visible focus, readable placeholder, labelled
+   controls (roles/labels are in the HTML) --- */
+:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+.in input:focus-visible{outline:0}
+.in:focus-within{box-shadow:inset 0 0 0 1px var(--c2)}
+.rx:focus-visible{outline-offset:-4px;border-radius:50%}
+#log:focus-visible{outline-offset:-2px}
+::placeholder{color:#7da2ab;opacity:1}
+
+/* --- short / narrow phones: give the terminal its space back --- */
+@media (max-width:359px){
+ .chip{padding:6px 8px;font-size:11px;gap:5px;letter-spacing:.06em}
+ #moodChip{display:none}
+}
+@media (max-height:640px) and (max-aspect-ratio:1/1){
+ :root{--rxP:min(50vw,22vh,24rem)}
+ .hello{min-height:0}
+}
+@supports (height:100dvh){
+ @media (max-height:640px) and (max-aspect-ratio:1/1){:root{--rxP:min(50vw,22dvh,24rem)}}
+}
+
+/* tiny reactor: drop the "CORE OUTPUT" caption so the number and state stay legible */
+.ring small{white-space:nowrap}
+@container (max-width:150px){.ring small:first-of-type{display:none}}
+
+/* --- narrower terminal (Prince's order). Change --termW to taste:
+   portrait/single column = share of the screen width; landscape
+   two-column = the terminal column's share (was 1.1fr, now .9fr). --- */
+:root{--termW:88%}
+.rx + .pn{width:var(--termW);align-self:center}
+@media (min-width:640px) and (min-aspect-ratio:11/10){
+ .app{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
+ .rx + .pn{width:auto;align-self:stretch}
+}
+
+/* ===== v2.1: ROTATING CORE LINE FITS THE RING =====
+   The idle core sub-line now rotates between two longer faces
+   (state + mood, battery + time), so its type steps down a notch -
+   same cqw mechanics as v1.7 - to stay on one line inside the ring. */
+
+/* ===== KYROS: EXPANDED CHAT AREA =====
+   Maximise the vertical reading height for messages, Markdown, code
+   blocks and pipeline logs. Header, greeting and reactor shrink to the
+   smallest practical size; the terminal panel claims every remaining
+   pixel. Midnight Glass colours, blur, cyan borders and compact orb
+   indicators are untouched. */
+:root{--rxD:min(42vw,21dvh,18rem)}      /* smaller reactor diameter */
+.app{padding-top:clamp(4px,.8dvh,10px);padding-bottom:clamp(4px,.8dvh,10px)}
+.hd{padding-bottom:4px;gap:4px}
+.hd .big{font-size:clamp(14px,4vw,18px);line-height:1.1}
+.hd .sm{font-size:clamp(9px,2.5vw,11px)}
+.hello{flex:none;margin:clamp(2px,.5dvh,8px) 0 clamp(2px,.5dvh,8px);min-height:clamp(34px,5dvh,48px)}
+.hello h1{font-size:clamp(20px,6vw,28px);line-height:1.1}
+#sub{font-size:clamp(11px,3vw,14px);margin-top:4px}
+.rx{flex:none;width:var(--rxD);height:var(--rxD);align-self:center;margin:clamp(2px,.4dvh,6px) 0 clamp(2px,.4dvh,6px)}
+.rx + .pn{flex:1 1 0;min-height:0;width:var(--termW);align-self:center}
+.pn > header{padding:6px 10px;font-size:clamp(12px,3.2vw,14px)}
+#log{flex:1 1 0;height:auto;min-height:0;max-height:none;padding:8px 12px;font-size:clamp(11px,3vw,13px);line-height:1.55}
+#log > div{margin:0 0 6px}
+.in{padding:6px 10px}
+.in input{font-size:clamp(13px,3.5vw,15px);padding:8px 0}
+.in button{padding:8px 12px;font-size:12px}
+@media (min-width:640px) and (min-aspect-ratio:11/10){
+ .app{padding-top:clamp(6px,1dvh,14px);padding-bottom:clamp(6px,1dvh,14px)}
+ .rx{width:var(--rxL);height:var(--rxL)}
+ .rx + .pn{width:auto;align-self:stretch}
+ #log{padding:10px 14px}
+}
+
+/* wake word chip states */
+#wwLine[data-s="on"]{background:var(--c2);color:#031014}
+#wwLine[data-s="on"] > i{background:var(--c2)}
+#wwLine[data-s="off"]{background:var(--pn);color:#8fb6bf}
+#wwLine[data-s="off"] > i{background:#7b8f95}
+
+/* listening HUD pulse */
+body[data-ww="listening"] .rx{border:2px solid var(--c2);box-shadow:0 0 24px var(--c2)}
+body[data-ww="listening"] #coreSub{color:var(--c2)}
+@media (prefers-reduced-motion:reduce){body[data-ww="listening"] .rx{box-shadow:none!important}}
+
+/* ===== VIEWER EDITION: FIRST-RUN SETUP =====
+   The same full-screen takeover pattern and glass language as
+   Settings (v1.4 block): fixed inset, own scroll, sticky header,
+   centred column, same buttons and inputs. Shown once, on the very
+   first launch only; the main screen's geometry is untouched. */
+#setupPanel{position:fixed;inset:0;z-index:70;margin:0;border:0;clip-path:none;overflow-y:auto;overscroll-behavior:contain;
+background:var(--bg);background-image:linear-gradient(color-mix(in srgb,var(--c) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,transparent) 1px,transparent 1px);background-size:56px 56px}
+#setupPanel>header{position:sticky;top:0;z-index:2;background:var(--pn)}
+#setupPanel .setBody{max-width:680px;margin:0 auto;padding-bottom:40px;padding-left:max(.875rem,env(safe-area-inset-left,0px));padding-right:max(.875rem,env(safe-area-inset-right,0px))}
+#setupPanel input[type=text]{flex:1;min-width:min(180px,100%);background:transparent;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);color:#fff;font:14px 'Share Tech Mono',monospace;padding:10px}
+#setupPanel input[type=password]{flex:1;min-width:min(180px,100%);background:transparent;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);color:#fff;font:14px 'Share Tech Mono',monospace;padding:10px}
+.setupStep{display:none;padding-top:10px}
+.setupStep.on{display:block}
+.setupStep h2{font-family:'Share Tech Mono',monospace;font-size:19px;letter-spacing:.14em;color:var(--tx);margin:10px 0 6px}
+.setupStep p{color:#8fb6bf;font-size:13px;line-height:1.65;margin:6px 0}
+.setupNav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.voiceRow{display:flex;gap:8px;flex-wrap:wrap}
+.setupCredit{color:var(--c);letter-spacing:.1em}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hd">
+<div><b class="mono big">KYROS</b><span class="mono sm">MOBILE NODE</span></div>
+<div class="r" style="flex-direction:row;align-items:flex-start;gap:10px"><div><b class="mono big" id="clk">--:--:--</b><span class="mono sm" id="dt">---</span></div><button id="gearBtn" title="Settings" aria-label="Settings">&#9881;</button></div>
+<div class="chips" role="group" aria-label="System status"><button type="button" class="chip" id="micLine" data-s="warn"><i></i>MIC</button><button type="button" class="chip" id="keyChip" data-s="warn"><i></i>KEY</button><button type="button" class="chip" id="fpChip" data-s="warn"><i></i>POWER</button><button type="button" class="chip" id="wwLine" data-s="off"><i></i>WAKE</button><span class="chip" id="moodChip" data-s="off"><i></i>MOOD CALM</span></div>
+</header>
+<section class="hello"><h1><span id="g1">Standing by</span><span id="g2" class="ac"></span></h1><p id="sub">Awaiting authorisation.</p></section>
+<section class="rx" id="rx" role="button" tabindex="0" aria-label="Connect Kyros">
+<svg viewBox="0 0 400 400" aria-hidden="true">
+<circle class="ln" cx="200" cy="200" r="198" stroke-width="1" opacity=".3"/>
+<g class="rv2"><circle class="ln" cx="200" cy="200" r="188" pathLength="360" stroke-dasharray="1 3" stroke-width="9" opacity=".55"/></g>
+<g class="sp" id="sgs"></g>
+<g class="rv"><circle class="ln" cx="200" cy="200" r="116" pathLength="360" stroke-dasharray="16 9" stroke-width="4"/></g>
+<g class="rv2"><circle class="ln" cx="200" cy="200" r="104" pathLength="360" stroke-dasharray="110 250" stroke-width="2" opacity=".8"/></g>
+<circle class="ln" cx="200" cy="200" r="168" stroke-width="1" opacity=".35"/>
+</svg>
+<div class="core"><div class="ring"><small class="mono">CORE OUTPUT</small><b class="mono" id="num">0.00</b><small class="mono" id="coreSub">OFFLINE</small></div></div>
+</section>
+<section class="pn">
+<header><span><em>CMD.02</em>KYROS TERMINAL</span><button type="button" id="clrBtn" class="hdBtn" aria-label="Clear terminal">CLEAR</button></header>
+<div id="log" role="log" aria-label="Kyros conversation" tabindex="0"></div>
+<div class="in"><span>&gt;</span><input id="cmd" aria-label="Command" placeholder="type a command, e.g. help" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send"><button id="snd">SEND</button></div>
+</section>
+
+<!-- ===== ADDITIONS: Settings panel (opened by the gear) ===== -->
+<section class="pn" id="setPanel" style="display:none" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+<header><span><em>SET.04</em><span id="setTitle">SETTINGS</span></span><button type="button" class="bd" id="setClose" aria-label="Close settings">CLOSE</button></header>
+<div class="setBody">
+<details class="setSec" id="secKey"><summary class="setLbl"><i class="dot" id="dotKey" data-s="warn"></i><span>GEMINI API KEY</span><span class="sv" id="svKey">CHECKING</span></summary>
+<div class="secBody">
+<div id="keyState">No key saved.</div>
+<div class="setRow"><input id="keyInput" type="password" placeholder="Paste a new key (blank keeps the saved one)" autocomplete="off" aria-label="Gemini API key"><button id="keySave" class="setBtn">SAVE</button></div>
+<div class="setRow"><button id="keyTest" class="setBtn alt">TEST KEY</button><span id="keyTestOut" role="status"></span></div>
+</div></details>
+<details class="setSec"><summary class="setLbl"><span>VOICE</span><span class="sv" id="svVoice">CHARON</span></summary>
+<div class="secBody">
+<div class="voiceRow" id="voiceTabs" role="group" aria-label="Voice">
+<button type="button" class="setBtn" data-v="Charon">CHARON (DEFAULT)</button>
+<button type="button" class="setBtn alt" data-v="Puck">PUCK</button>
+<button type="button" class="setBtn alt" data-v="Fenrir">FENRIR</button>
+<button type="button" class="setBtn alt" data-v="Orus">ORUS</button>
+<button type="button" class="setBtn alt" data-v="Enceladus">ENCELADUS</button>
+</div>
+<p style="color:#8fb6bf;font-size:12px;margin-top:8px">Tap a voice - it is saved at once and applies from the next Connect.</p>
+</div></details>
+<details class="setSec"><summary class="setLbl"><span>FEELINGS</span><span class="sv">ALWAYS ON</span></summary>
+<div class="secBody">
+<div style="color:#8fb6bf;font-size:12px">Ego and feelings are always on - Kyros and his moods have no off switch.</div>
+</div></details>
+<details class="setSec" id="secFp"><summary class="setLbl"><i class="dot" id="dotFp" data-s="warn"></i><span>FULL POWER</span><span class="sv" id="svFp">CHECKING</span></summary>
+<div class="secBody">
+<div id="fpState">Checking...</div>
+<div class="setRow"><button id="fpBtn" class="setBtn alt">OPEN ACCESSIBILITY SETTINGS</button></div>
+<div id="fpCure"></div>
+</div></details>
+<details class="setSec"><summary class="setLbl"><i class="dot" id="dotOrb" data-s="off"></i><span>FLOATING ORB</span><span class="sv" id="svOrb">CHECKING</span></summary>
+<div class="secBody">
+<div id="orbState">Checking...</div>
+<div class="setRow"><span>Floating orb over other apps</span><button id="orbSw" class="setBtn">OFF</button><button id="orbPermBtn" class="setBtn alt">OVERLAY PERMISSION</button></div>
+<div style="color:#8fb6bf;font-size:12px">The orb does not listen by itself - tapping it opens Kyros and connects. Drag it anywhere; long-press it to switch it off.</div>
+</div></details>
+<details class="setSec"><summary class="setLbl"><span>SELF CHECK</span><span class="sv">TAP TO RUN</span></summary>
+<div class="secBody">
+<div class="setRow"><button id="selfBtn" class="setBtn alt">RUN SELF CHECK</button></div>
+<div id="selfOut" role="status"></div>
+<div style="color:#8fb6bf;font-size:12px">Wake word: not available in this app. Reactor: tap = connect, or stop Kyros while he is speaking · double-tap = disconnect · long-press = Self Check. The orb also connects.</div>
+</div></details>
+<details class="setSec"><summary class="setLbl"><span>ABOUT</span></summary>
+<div class="secBody">
+<div style="color:#8fb6bf;font-size:12px">Kyros - created by Prince Kashyap, NEURO ZX. Viewer edition: your name, your own Gemini key, your phone. Everything you set up stays on this device; Kyros talks only to Google's Gemini API, with your key.</div>
+</div></details>
+</div>
+</section>
+
+<!-- ===== VIEWER EDITION: first-run setup (first launch only) ===== -->
+<section class="pn" id="setupPanel" style="display:none" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+<header><span><em>SET.00</em><span id="setupTitle">FIRST-RUN SETUP</span></span><span class="sv" id="setupStepLbl">STEP 1 OF 6</span></header>
+<div class="setBody">
+<div class="setupStep" data-step="0">
+<h2>KYROS</h2>
+<p class="setupCredit">Created by Prince Kashyap - NEURO ZX</p>
+<p>Welcome. Before we start, Kyros asks the few things that matter - your name, your own free Gemini key and your voice. Everything is stored only on this phone, and every answer can be changed later in Settings.</p>
+<div class="setupNav"><button type="button" class="setBtn" id="suBegin">BEGIN SETUP</button></div>
+</div>
+<div class="setupStep" data-step="1">
+<h2>YOUR NAME</h2>
+<p>What should Kyros call you? He will greet you by this name and remember it.</p>
+<div class="setRow"><input id="suName" type="text" placeholder="Your name" autocomplete="name" aria-label="Your name"></div>
+<div class="setupNav"><button type="button" class="setBtn" id="suNameNext">NEXT</button></div>
+<p id="suNameHint" style="display:none;color:#ff8c80">Kyros needs your name to greet you - type it above, then tap NEXT.</p>
+</div>
+<div class="setupStep" data-step="2">
+<h2>GEMINI API KEY</h2>
+<p>Kyros thinks with Google's Gemini AI, using YOUR free key - it never leaves this phone except to Google. To get one, free:</p>
+<p>1. Open aistudio.google.com in your browser<br>2. Sign in with your Google account<br>3. Tap "Create API key" and copy it<br>4. Paste it here</p>
+<div class="setRow"><input id="suKey" type="password" placeholder="Paste your Gemini API key" autocomplete="off" aria-label="Gemini API key"></div>
+<div class="setupNav"><button type="button" class="setBtn" id="suKeyNext">SAVE &amp; NEXT</button></div>
+<p id="suKeyHint" style="display:none;color:#ff8c80">Paste your Gemini API key above to continue - it is free (the steps above take about a minute).</p>
+<p>Kyros cannot work without a key, so this step cannot be skipped. The key is stored only on this phone, and you can change it later in Settings.</p>
+</div>
+<div class="setupStep" data-step="3">
+<h2>VOICE</h2>
+<p>Pick the voice Kyros speaks with - tap one and it is saved at once. You can change it any time in Settings.</p>
+<div class="voiceRow" id="suVoiceTabs" role="group" aria-label="Voice">
+<button type="button" class="setBtn" data-v="Charon">CHARON (DEFAULT)</button>
+<button type="button" class="setBtn alt" data-v="Puck">PUCK</button>
+<button type="button" class="setBtn alt" data-v="Fenrir">FENRIR</button>
+<button type="button" class="setBtn alt" data-v="Orus">ORUS</button>
+<button type="button" class="setBtn alt" data-v="Enceladus">ENCELADUS</button>
+</div>
+<div class="setupNav"><button type="button" class="setBtn" id="suVoiceNext">NEXT</button></div>
+</div>
+<div class="setupStep" data-step="4">
+<h2>FULL POWER</h2>
+<p>Full Power lets Kyros read other apps' screens and tap, swipe and type on your spoken command - that is how he does whole jobs inside Instagram, WhatsApp, CapCut and more. It is Android's Accessibility permission: you switch it on once, and you can switch it off any time. Kyros never types passwords, PINs or OTPs, and never completes a payment.</p>
+<div class="setRow"><button type="button" class="setBtn alt" id="suFpBtn">OPEN ACCESSIBILITY SETTINGS</button></div>
+<div class="setupNav"><button type="button" class="setBtn" id="suFpNext">NEXT</button></div>
+</div>
+<div class="setupStep" data-step="5">
+<h2>MICROPHONE</h2>
+<p>Last one: Kyros needs the microphone to hear you. Tap the button and allow it - or allow it later by tapping the MIC chip on the main screen.</p>
+<div class="setRow"><button type="button" class="setBtn alt" id="suMicBtn">ALLOW MICROPHONE</button></div>
+<div class="setupNav"><button type="button" class="setBtn" id="suDone">FINISH - START KYROS</button></div>
+</div>
+</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let go=false,cur=0,tgt=0,hot=0;
+const fmt=v=>v>=1000?(v/1000).toFixed(2)+"K":v.toFixed(2);
+
+/* reactor segments */
+const P=(r,d)=>{const t=(d-90)*Math.PI/180;return(200+r*Math.cos(t)).toFixed(1)+" "+(200+r*Math.sin(t)).toFixed(1)};
+const seg=(a,b)=>`M${P(160,a)}A160 160 0 0 1 ${P(160,b)}L${P(132,b)}A132 132 0 0 0 ${P(132,a)}Z`;
+const sg=[];
+for(let i=0;i<10;i++){const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",seg(i*36+4,i*36+32));p.setAttribute("class","sg");$("#sgs").appendChild(p);sg.push(p)}
+sg[0].classList.add("hot");sg[5].classList.add("hot");
+setInterval(()=>{if(!go)return;sg.forEach(s=>s.classList.remove("hot"));hot=(hot+1)%10;sg[hot].classList.add("hot");sg[(hot+5)%10].classList.add("hot")},1100);
+
+/* v1.1 (viewer): NO theme switching - Prince's order. The app is
+   fixed to the default CYAN theme: setTheme, both theme pickers and
+   the kyros_theme store are gone; the :root palette IS cyan and the
+   floating orb's native default colour is the same #3de0f5. */
+
+/* clock */
+const tick=()=>{const n=new Date();$("#clk").textContent=n.toLocaleTimeString("en-GB");const d=$("#dt");if(d)d.textContent=n.toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short"}).replace(/,/g,"").toUpperCase()};tick();setInterval(tick,1000);
+
+/* v1.1 (viewer): the water-ripple effect is REMOVED entirely
+   (Prince's order) - no canvas, no simulation, no Settings toggle,
+   no set_water tool. setOpen (the Settings/setup open state) stays:
+   the panels still use it. The pointerdown reactor "hit" flash and
+   the vibrate below are main-screen feedback, not water, and stay. */
+let setOpen=false;
+addEventListener("pointerdown",e=>{const rx=$("#rx");rx.classList.add("hit");setTimeout(()=>rx.classList.remove("hit"),350);if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}});
+
+/* main loop — WIRING: the core number is real now (tools count when
+   idle, session timer while live). */
+function loop(t){coreTick();try{voiceFrame()}catch(e){}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* typing */
+async function type(el,txt,sp=26){for(const ch of txt){el.textContent+=ch;await sleep(sp)}}
+const log=$("#log");let q=Promise.resolve();
+const hhmm=()=>{const n=new Date();return String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")};
+/* v2.0: only follow new text to the bottom when the reader is already at the bottom - scrolling up to read history is no longer yanked back */
+const logNear=()=>log.scrollHeight-log.scrollTop-log.clientHeight<56;
+const logStick=was=>{if(was)log.scrollTop=log.scrollHeight};
+function line(txt,cls){if(cls==="u"||cls==="j")lastSysTxt=null;const stick=cls==="u"||logNear();const d=document.createElement("div");d.className=cls||"s";d.dataset.t=hhmm();d.textContent=txt;log.appendChild(d);logStick(stick);return d}
+function clearLog(){log.innerHTML="";lastSysTxt=null;endStream()}
+function say(txt){q=q.then(async()=>{const d=line("","j");for(const ch of txt){const st=logNear();d.textContent+=ch;logStick(st);await sleep(16)}})}
+/* v1.1: identical system lines print once per state change, not on every
+   check - a repeat of the last system line is dropped until a user or
+   Kyros line (or a different system line) comes in between. */
+let lastSysTxt=null;
+function sysLine(txt){if(txt===lastSysTxt)return;lastSysTxt=txt;line(txt,"s")}
+
+/* ================= ADDITIONS: state, mood, memory ================= */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* VIEWER EDITION: the user's own name - asked once in the first-run
+   setup, stored only in localStorage on this phone, changeable by
+   simply re-running setup data (the brain reads it fresh every
+   time). Every greeting, memory label and prompt line that used to
+   say "Prince" reads this instead. */
+let USER_NAME=LS.get("kyros_user_name","");
+function userName(){const n=String(USER_NAME||"").trim();return n||"friend"}
+function setUserName(n){USER_NAME=String(n||"").trim();LS.set("kyros_user_name",USER_NAME)}
+
+/* Mood system — ported in spirit from Kyros v2 (PC) mood.js: same
+   moods, same triggers, persisted. Feelings colour the tone only;
+   they never block, delay or change any work. */
+const Mood={
+ st:null,
+ load(){try{this.st=JSON.parse(LS.get("kyros_mood",""))||null}catch(e){this.st=null}
+  if(!this.st||!this.st.mood)this.st={mood:"CALM",since:Date.now(),energy:60,streak:0,last:Date.now()};return this.st},
+ save(){LS.set("kyros_mood",JSON.stringify(this.st))},
+ set(m){if(this.st.mood!==m){this.st.mood=m;this.st.since=Date.now()}this.save();renderCoreSub()},
+ touch(){this.st.last=Date.now();if(this.st.mood==="BORED")this.set("CALM");this.save()},
+ classify(t){t=String(t||"");
+  if(/\b(stupid|idiot|useless|dumb|trash|garbage|rubbish|pathetic|loser|worthless|shut up|hate you|just a program|just a machine|just code|bad jarvis|you are bad|you're bad|so bad)\b/i.test(t))return"insult";
+  if(/\b(great job|well done|awesome|amazing|brilliant|excellent|perfect|fantastic|impressive|good work|nice work|superb|outstanding|nailed it|great work)\b/i.test(t))return"proud";
+  if(/\b(thank|thanks|thank you|love you|love it|lovely|wonderful|i am happy|i'm happy|so happy|good boy|best)\b/i.test(t))return"happy";
+  return null},
+ noteUser(text){this.touch();const k=this.classify(text);
+  if(k==="insult"){this.st.energy=Math.max(0,this.st.energy-20);this.set("ANNOYED")}
+  else if(k==="proud"){this.st.energy=Math.min(100,this.st.energy+10);this.set("PROUD")}
+  else if(k==="happy"){this.st.energy=Math.min(100,this.st.energy+6);this.set("HAPPY")}
+  this.save()},
+ noteTool(ok){this.st.last=Date.now();
+  if(ok){this.st.streak++;this.st.energy=Math.min(100,this.st.energy+2);
+   if(this.st.mood==="ANNOYED"||this.st.mood==="APOLOGETIC")this.set("CALM");
+   else if(this.st.streak>=6)this.set("PROUD");else if(this.st.streak>=3)this.set("FOCUSED")}
+  else{this.st.streak=0;this.st.energy=Math.max(0,this.st.energy-5);this.set("APOLOGETIC")}
+  this.save()},
+ current(){const now=Date.now();
+  if(this.st.mood==="ANNOYED"&&now-this.st.since>10*60*1000)this.set("CALM");
+  if(this.st.mood==="CALM"&&now-this.st.last>20*60*1000)return"BORED";
+  return this.st.mood}
+};
+Mood.load();
+/* Feelings are ALWAYS ON (Prince's order - the same rule as Lyra's
+   Emotional Mode): there is no toggle anywhere and no code path that
+   disables the personality/mood layer. */
+const FEELINGS_ON=true;
+
+/* Memory: facts + last 200 conversation turns, on this phone only. */
+let memFacts=[];try{memFacts=JSON.parse(LS.get("kyros_facts","[]"))||[]}catch(e){memFacts=[]}
+let memTurns=[];try{memTurns=JSON.parse(LS.get("kyros_turns","[]"))||[]}catch(e){memTurns=[]}
+let memNotes=[];try{memNotes=JSON.parse(LS.get("kyros_notes","[]"))||[]}catch(e){memNotes=[]}
+function saveFacts(){LS.set("kyros_facts",JSON.stringify(memFacts))}
+function saveTurns(){LS.set("kyros_turns",JSON.stringify(memTurns.slice(-200)))}
+function saveTurn(u,a){const mu=(u||"").trim(),ma=(a||"").trim();if(!mu&&!ma)return;memTurns.push({ts:Date.now(),u:mu,a:ma});if(memTurns.length>200)memTurns=memTurns.slice(-200);saveTurns()}
+function memoryContext(){let out="";
+ if(memFacts.length)out+="[Facts you must always remember about "+userName()+":\n- "+memFacts.join("\n- ")+"]\n\n";
+ if(memTurns.length){const lines=[];for(const t of memTurns.slice(-40)){const d=new Date(t.ts).toLocaleDateString("en-IN",{day:"2-digit",month:"short"});if(t.u)lines.push("["+d+"] "+userName()+": "+t.u);if(t.a)lines.push("["+d+"] Kyros: "+t.a)}
+  let text=lines.join("\n");if(text.length>7000)text=text.slice(text.length-7000);
+  out+="[Your memory of past conversations on this phone. Use it naturally; do not read it aloud.]\n"+text}
+ return out}
+
+/* Settings state */
+const VOICES=["Charon","Puck","Fenrir","Orus","Enceladus"]; /* v2.3: MALE voices only (Prince's order) - all five are on Google's official Gemini Live voice list for this model */
+let VOICE=LS.get("kyros_voice","Charon");if(VOICES.indexOf(VOICE)<0)VOICE="Charon";
+/* v1.1 (viewer) VOICE FIX: the voice now ALSO lives in the native
+   mirror (KyrosSettings SharedPreferences) - the same backup the API
+   key has always had, because WebView localStorage can be wiped by
+   system/OEM storage cleaners. If localStorage lost the choice but
+   the mirror kept it, the mirror wins and localStorage is healed. */
+try{if(window.KyrosSettings&&KyrosSettings.getVoice){const mv=KyrosSettings.getVoice()||"";if(VOICES.indexOf(mv)>=0&&VOICES.indexOf(LS.get("kyros_voice",""))<0){VOICE=mv;LS.set("kyros_voice",mv)}}}catch(e){}
+/* v1.1 (viewer): the voice pickers are BUTTON ROWS, not <select>s -
+   a tap sets the voice at once (VOICE + localStorage + native mirror
+   + both pickers' marked state + the Settings value label). Nothing
+   in this path depends on the WebView's native select popup. */
+function syncVoicePickers(){document.querySelectorAll("#voiceTabs button,#suVoiceTabs button").forEach(b=>{const on=b.dataset.v===VOICE;b.classList.toggle("alt",!on);b.setAttribute("aria-pressed",on?"true":"false")})}
+function setVoice(v){if(VOICES.indexOf(v)<0)return;VOICE=v;LS.set("kyros_voice",v);
+ if(window.KyrosSettings&&KyrosSettings.setVoice){try{KyrosSettings.setVoice(v)}catch(e){}}
+ syncVoicePickers();const sv=$("#svVoice");if(sv)sv.textContent=VOICE.toUpperCase();
+ sysLine("Voice set to "+VOICE+" - it applies from the next Connect.")} /* v2.3 migration: a voice saved by an older version that is no longer offered silently becomes Charon */
+function getKey(){let k=LS.get("kyros_key","");if(!k&&window.KyrosSettings&&KyrosSettings.getKey){try{k=KyrosSettings.getKey()||"";if(k)LS.set("kyros_key",k)}catch(e){}}return k}
+function saveKey(k){LS.set("kyros_key",k||"");if(window.KyrosSettings&&KyrosSettings.setKey){try{KyrosSettings.setKey(k||"")}catch(e){}}}
+function fpState(){let granted=false,bound=false;
+ if(window.KyrosControl){try{bound=!!KyrosControl.serviceBound()}catch(e){}try{granted=!!KyrosControl.accessibilityGranted()}catch(e){}}
+ return{granted:granted,bound:bound}}
+
+/* Core display: idle = tools count, live = session timer. */
+let liveSince=0;
+function speakingNow(){return !!(playCtx&&liveSources.length&&playCtx.currentTime<nextStartTime)}
+function uiMode(){if(state==="connecting")return"connecting";if(state==="live")return speakingNow()?"speaking":"listening";if(chatBusy)return"thinking";return"offline"}
+/* v2.1: while OFFLINE the core sub-line rotates every ~4 s between
+   two real faces - the state + mood, and the battery + time (battery
+   via the native KyrosSettings.battery() read, cached 30 s; if the
+   level cannot be read, that face shows the time only - nothing is
+   ever faked). While a session is live/connecting the sub-line shows
+   the live state, exactly as before. */
+let coreFace=0;const batCache={v:-1,at:0};
+function batteryPct(){const now=Date.now();if(now-batCache.at<30000)return batCache.v;
+ let v=-1;if(window.KyrosSettings&&KyrosSettings.battery){try{const b=KyrosSettings.battery();if(typeof b==="number"&&b>=0&&b<=100)v=b}catch(e){}}
+ batCache.v=v;batCache.at=now;return v}
+function renderCoreSub(){const el=$("#coreSub");if(!el)return;
+ const mode=uiMode();
+ if(mode==="offline"&&coreFace===1){const pct=batteryPct();
+  const t=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true}).toUpperCase();
+  el.textContent=(pct>=0?(pct+"% · "):"")+t}
+ else if(mode==="offline")el.textContent="OFFLINE · "+Mood.current();
+ else el.textContent=mode.toUpperCase();
+ const mood=Mood.current(),mc=$("#moodChip");
+ if(mc){mc.childNodes[1].textContent="MOOD "+mood;mc.dataset.s=mood==="ANNOYED"?"bad":mood==="APOLOGETIC"?"warn":mood==="BORED"?"off":"ok"}}
+function coreTick(){const el=$("#num");if(!el)return;
+ if(liveSince){const s=Math.floor((Date.now()-liveSince)/1000);el.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+ else el.textContent=String(TOOL_DEFS.length)}
+setInterval(()=>{Mood.current();renderCoreSub()},30000);
+setInterval(()=>{coreFace^=1;if(uiMode()==="offline")renderCoreSub()},4000);
+
+/* ================= ADDITIONS: tools ================= */
+const TOOL_DEFS=[
+{name:"open_app",description:"Opens an app installed on this phone by its name. Use whenever the user asks to open an app.",parameters:{type:"OBJECT",properties:{app_name:{type:"STRING",description:"App name, e.g. YouTube, WhatsApp, Camera, Instagram, Chrome, Settings, Gallery, Samsung Notes, CapCut."}},required:["app_name"]}},
+{name:"set_volume",description:"Changes the phone's media volume.",parameters:{type:"OBJECT",properties:{action:{type:"STRING",description:"One of: 'up', 'down', 'max', 'min', or a percent like '50'."}},required:["action"]}},
+{name:"set_brightness",description:"Sets the screen brightness (percent) while Kyros is on screen.",parameters:{type:"OBJECT",properties:{percent:{type:"INTEGER",description:"Brightness percent, 1-100."}},required:["percent"]}},
+{name:"torch",description:"Turns the phone's flashlight (torch) on or off.",parameters:{type:"OBJECT",properties:{on:{type:"BOOLEAN",description:"true = torch on, false = off."}},required:["on"]}},
+{name:"take_screenshot",description:"Takes a real screenshot of the current screen and saves it to Pictures/Kyros. Needs Full Power to be bound. Secure screens (banking, DRM) cannot be captured - the result will say so.",parameters:{type:"OBJECT",properties:{}}},
+{name:"phone_status",description:"Reports the phone model, battery percent and charging state, free storage, Android version and the current time.",parameters:{type:"OBJECT",properties:{}}},
+{name:"remember_fact",description:"Saves one important fact about the user PERMANENTLY, so you remember it in every future conversation: names, family, likes and dislikes, dates, plans, anything he asks you to never forget.",parameters:{type:"OBJECT",properties:{fact:{type:"STRING",description:"The fact in one short line."}},required:["fact"]}},
+{name:"recall_memory",description:"Recalls what you have remembered: the permanent facts and a summary of past conversations on this phone. Use when the user asks what you remember or refers to something from before.",parameters:{type:"OBJECT",properties:{}}},
+{name:"get_time_date",description:"Gives the current date and time.",parameters:{type:"OBJECT",properties:{}}},
+{name:"weather",description:"Gets the live weather for a place (current conditions and today's range) from Open-Meteo. Default place is Deoria, Uttar Pradesh.",parameters:{type:"OBJECT",properties:{place:{type:"STRING",description:"Place name, e.g. 'Deoria', 'Delhi'. Optional."}}}},
+{name:"web_search",description:"Searches the live web (news headlines, Wikipedia, DuckDuckGo) and returns what it finds. Use for current facts, news, prices, or anything you are unsure of; then answer in your own words.",parameters:{type:"OBJECT",properties:{query:{type:"STRING",description:"Short English keywords only, e.g. 'cricket news today'. Never a full sentence."}},required:["query"]}},
+{name:"make_call",description:"Opens the phone dialer with a number filled in. It does not dial by itself: the call starts when the call button is pressed - by the user, or by you via tap_on_screen when the user himself ordered the call (his order IS the authorisation; do not stop and ask again). Never place a call the user did not ask for.",parameters:{type:"OBJECT",properties:{number:{type:"STRING",description:"The phone number to fill into the dialer."}},required:["number"]}},
+{name:"send_sms_open",description:"Opens the SMS app with a number and message filled in. It does not send by itself - sending is a separate step inside the app: if the user dictated the words and ordered the message sent, send it without asking again; if the words are your own composition, show them to the user and ask first.",parameters:{type:"OBJECT",properties:{number:{type:"STRING",description:"Recipient number (can be empty to just open the app)."},text:{type:"STRING",description:"The message text to fill in."}},required:["text"]}},
+{name:"set_alarm",description:"Sets an alarm in the phone's Clock app.",parameters:{type:"OBJECT",properties:{hour:{type:"INTEGER",description:"Hour 0-23."},minute:{type:"INTEGER",description:"Minute 0-59."},label:{type:"STRING",description:"Alarm label, e.g. 'wake up'."}},required:["hour","minute"]}},
+{name:"set_timer",description:"Starts a countdown timer in the phone's Clock app.",parameters:{type:"OBJECT",properties:{length_seconds:{type:"INTEGER",description:"Timer length in seconds."},label:{type:"STRING",description:"Timer label."}},required:["length_seconds"]}},
+{name:"create_note",description:"Creates a NEW note with the given text. First choice is Samsung Notes, using Full Power (open the app, tap the create-note button, type, verify on screen). If that is not possible, the note is saved inside Kyros instead - the result always says honestly which happened. Never offer an old note instead of creating the new one the user asked for.",parameters:{type:"OBJECT",properties:{text:{type:"STRING",description:"The note text."}},required:["text"]}},
+{name:"read_screen",description:"FULL POWER: reads the current phone screen as text - every label and button in whatever app is open (tappable things are marked [tap]). Use it to see the screen before acting, and after each action to check what changed. Needs Full Power ON.",parameters:{type:"OBJECT",properties:{}}},
+{name:"tap_on_screen",description:"FULL POWER: taps on the current screen. Give text to tap the element with that label, or x and y as percentages (0-100) to tap a position. Use after read_screen so you tap what is really there.",parameters:{type:"OBJECT",properties:{text:{type:"STRING",description:"Label or title to tap."},x:{type:"NUMBER",description:"Horizontal position, percent of screen width (0-100)."},y:{type:"NUMBER",description:"Vertical position, percent of screen height (0-100)."}}}},
+{name:"swipe_screen",description:"FULL POWER: swipes on the current screen to scroll. direction is up, down, left or right.",parameters:{type:"OBJECT",properties:{direction:{type:"STRING",description:"up, down, left or right."}},required:["direction"]}},
+{name:"press_key",description:"FULL POWER: presses a phone key: back, home, recents, notifications, or lock (lock really locks the phone screen).",parameters:{type:"OBJECT",properties:{key:{type:"STRING",description:"back, home, recents, notifications or lock."}},required:["key"]}},
+{name:"type_text",description:"FULL POWER: types text into the text field currently open or focused on screen. Typing is character-by-character like a human and takes a few seconds - call ONCE and wait for the result. NEVER use this for passwords, PINs or OTP codes.",parameters:{type:"OBJECT",properties:{text:{type:"STRING",description:"The text to type."}},required:["text"]}},
+{name:"unlock_phone",description:"Unlocks the phone when it has a swipe lock or no lock. If the phone has a secure lock (PIN, pattern or password) this honestly reports that - you can NEVER type a PIN or unlock a secure lock.",parameters:{type:"OBJECT",properties:{}}},
+{name:"start_live_chat",description:"Starts LIVE CHAT mode on the chat that is OPEN on screen right now (an Instagram DM, a WhatsApp chat, ...): a watcher reads that chat screen every ~2 seconds and hands you each NEW incoming message as a tagged [LIVE CHAT] turn, so the conversation can be held live. It works in ANY account that happens to be open - nothing about it is tied to one person or one account. Open the chat first (open_app, tap the chat), THEN call this. Set as_owner=true ONLY when the user explicitly orders chatting as the account owner ('mere ban ke chatting kar', 'chat as me', 'chat as the account owner'); in as-owner mode you chat in first person AS THE OWNER OF THE ACCOUNT CURRENTLY OPEN - take the owner's name and identity from the open profile as visible on screen, and never assume who the owner is. Otherwise you are in assist mode: read each new message to the user at once and send only the words they dictate. The watcher auto-stops after 15 minutes, when the chat is left, or via stop_live_chat.",parameters:{type:"OBJECT",properties:{app_name:{type:"STRING",description:"App of the open chat, e.g. 'Instagram' (optional - taken from the screen if omitted)."},with_whom:{type:"STRING",description:"The other person's name as shown at the top of the chat (optional)."},as_owner:{type:"BOOLEAN",description:"true ONLY on the user's explicit order to chat as the owner of the account currently open."}}}},
+{name:"stop_live_chat",description:"Stops LIVE CHAT mode (the chat watcher). Call it when the user orders the live chat to end or the conversation is over.",parameters:{type:"OBJECT",properties:{}}}
+];
+
+/* Native plumbing: every bridge call is a promise resolved by the
+   window.__jarvis* hooks at the bottom of this script. */
+let callSeq=0;const pendingNative={};
+function nativePromise(kind,starter,timeoutMs){return new Promise(res=>{const id="c"+(++callSeq);
+ pendingNative[id]={res:res,kind:kind};
+ try{starter(id)}catch(e){delete pendingNative[id];res({ok:false,message:"That action is not available in this app."});return}
+ setTimeout(()=>{if(pendingNative[id]){delete pendingNative[id];res({ok:false,message:"Timed out waiting for the phone to answer."})}},timeoutMs||30000)})}
+function appOpen(name){if(!(window.KyrosApps&&KyrosApps.openApp))return Promise.resolve({ok:false,message:"App opening is not available."});
+ return nativePromise("app",id=>KyrosApps.openApp(id,name))}
+function actCall(fn){if(!(window.KyrosControl))return Promise.resolve({ok:false,message:"Full Power is not available in this app."});
+ return nativePromise("act",id=>fn(id))}
+function devCall(fn){if(!(window.KyrosDevice))return Promise.resolve({ok:false,message:"That device action is not available in this app."});
+ return nativePromise("act",id=>fn(id))}
+const pendingNet={};
+function fetchNativeText(url){return new Promise(res=>{
+ if(window.KyrosNet&&KyrosNet.fetchText){const id="n"+(++callSeq);pendingNet[id]=res;
+  setTimeout(()=>{if(pendingNet[id]){delete pendingNet[id];res(null)}},14000);
+  try{KyrosNet.fetchText(id,url)}catch(e){delete pendingNet[id];res(null)}}
+ else{fetch(url).then(r=>r.ok?r.text():null).then(t=>res(t)).catch(()=>res(null))}})}
+
+async function weatherTool(place){
+ const q=(place&&String(place).trim())||"Deoria";
+ const gt=await fetchNativeText("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=1&language=en&format=json");
+ if(!gt)return{ok:false,text:"Weather could not be fetched - the internet did not answer."};
+ let r=null;try{const j=JSON.parse(gt);if(j.results&&j.results.length)r=j.results[0]}catch(e){}
+ if(!r)return{ok:false,text:"No weather place found named '"+q+"'."};
+ const wt=await fetchNativeText("https://api.open-meteo.com/v1/forecast?latitude="+r.latitude+"&longitude="+r.longitude+"&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto");
+ if(!wt)return{ok:false,text:"Weather for "+r.name+" could not be fetched."};
+ try{const j=JSON.parse(wt);const c=j.current;const codes={0:"clear sky",1:"mostly clear",2:"partly cloudy",3:"overcast",45:"foggy",48:"foggy",51:"light drizzle",53:"drizzle",55:"drizzle",61:"light rain",63:"rain",65:"heavy rain",71:"light snow",73:"snow",75:"heavy snow",80:"rain showers",81:"rain showers",82:"heavy showers",95:"thunderstorm",96:"thunderstorm with hail",99:"thunderstorm with hail"};
+  const cond=codes[c.weather_code]||"unknown conditions";
+  let out="Weather in "+r.name+(r.admin1?", "+r.admin1:"")+": "+c.temperature_2m+"°C, "+cond+", humidity "+c.relative_humidity_2m+"%, wind "+c.wind_speed_10m+" km/h.";
+  if(j.daily&&j.daily.temperature_2m_max)out+=" Today: high "+j.daily.temperature_2m_max[0]+"°C, low "+j.daily.temperature_2m_min[0]+"°C.";
+  return{ok:true,text:out}}catch(e){return{ok:false,text:"Weather data could not be read."}}}
+
+async function webSearchTool(query){
+ const q=String(query||"").trim();if(!q)return{ok:false,text:"The search was empty."};
+ const parts=[];let pending=3;let done=false;
+ const finish=()=>{if(done)return;done=true};
+ const newsP=fetchNativeText("https://news.google.com/rss/search?q="+encodeURIComponent(q)+"&hl=en-IN&gl=IN&ceid=IN:en").then(xml=>{
+  if(xml){try{const doc=new DOMParser().parseFromString(xml,"text/xml");const items=doc.querySelectorAll("item");const heads=[];
+   for(let i=0;i<items.length&&heads.length<6;i++){const t=items[i].querySelector("title");const s=items[i].querySelector("source");
+    if(t&&t.textContent&&/^[A-Za-z0-9]/.test(t.textContent))heads.push("- "+t.textContent+(s?" ("+s.textContent+")":""))}
+   if(heads.length)parts.push("Latest news headlines for '"+q+"':\n"+heads.join("\n"))}catch(e){}}});
+ const wikiP=fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(q.replace(/\s+/g,"_"))).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.extract)parts.push("From Wikipedia: "+j.extract.slice(0,700))}).catch(()=>{});
+ const ddgP=fetch("https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_html=1&skip_disambig=1").then(r=>r.ok?r.json():null).then(j=>{if(j){if(j.AbstractText)parts.push("From the web: "+j.AbstractText.slice(0,700));if(j.Answer)parts.push("Direct answer: "+String(j.Answer).slice(0,300))}}).catch(()=>{});
+ await Promise.race([Promise.all([newsP,wikiP,ddgP]),sleep(9000)]);finish();
+ if(parts.length)return{ok:true,text:parts.join("\n").slice(0,2400)};
+ return{ok:false,text:"The in-app search found nothing for '"+q+"'. Answer from your own knowledge if you have it, and say plainly if you truly do not know."}}
+
+function saveLocalNote(text,why){memNotes.push({ts:Date.now(),text:text});LS.set("kyros_notes",JSON.stringify(memNotes));
+ return{ok:true,text:why+"the note was saved inside Kyros instead: \""+text+"\""}}
+
+async function createNoteTool(text){
+ text=String(text||"").trim();if(!text)return{ok:false,text:"No note text was given."};
+ const fp=fpState();
+ if(!fp.bound)return saveLocalNote(text,fp.granted?"Full Power is granted but not bound, so Samsung Notes could not be driven; ":"Full Power is off, so Samsung Notes could not be driven; ");
+ const open=await appOpen("Samsung Notes");
+ if(!open.ok)return saveLocalNote(text,"Samsung Notes is not installed on this phone, so ");
+ await sleep(1800);
+ let scr=await actCall(id=>KyrosControl.readScreen(id));
+ const labels=["Create note","New note","Compose","Write a note"];
+ let tapped=false;
+ if(scr.ok){const low=scr.message.toLowerCase();
+  for(const L of labels){if(low.includes(L.toLowerCase())){await actCall(id=>KyrosControl.tap(id,L,-1,-1));tapped=true;break}}}
+ if(!tapped){await actCall(id=>KyrosControl.tap(id,"",88,88));await sleep(900)}
+ await sleep(900);
+ await actCall(id=>KyrosControl.tap(id,"",50,45));await sleep(400);
+ const ty=await actCall(id=>KyrosControl.type(id,text));
+ if(ty.ok){const ver=await actCall(id=>KyrosControl.readScreen(id));
+  if(ver.ok&&ver.message.includes(text.slice(0,20)))return{ok:true,text:"New note created in Samsung Notes and verified on screen: \""+text+"\""};
+  return{ok:true,text:ty.message+" (Typed into Samsung Notes; the on-screen verify was not conclusive.)"}}
+ return saveLocalNote(text,"Typing into Samsung Notes failed ("+ty.message+"), so ")}
+
+async function execTool(name,a){
+ a=a||{};let r;
+ try{
+  switch(name){
+   case "open_app": r=await appOpen(String(a.app_name||"")); break;
+   case "set_volume": r=await devCall(id=>KyrosDevice.volume(id,String(a.action||""))); break;
+   case "set_brightness": r=await devCall(id=>KyrosDevice.brightness(id,parseInt(a.percent,10)||50)); break;
+   case "torch": r=await devCall(id=>KyrosDevice.flashlight(id,!!a.on)); break;
+   case "phone_status": r=await devCall(id=>KyrosDevice.status(id)); break;
+   case "set_alarm": r=await devCall(id=>KyrosDevice.alarm(id,parseInt(a.hour,10)||0,parseInt(a.minute,10)||0,String(a.label||""))); break;
+   case "set_timer": r=await devCall(id=>KyrosDevice.timer(id,parseInt(a.length_seconds,10)||0,String(a.label||""))); break;
+   case "make_call": r=await devCall(id=>KyrosDevice.dial(id,String(a.number||""))); break;
+   case "send_sms_open": r=await devCall(id=>KyrosDevice.smsOpen(id,String(a.number||""),String(a.text||""))); break;
+   case "read_screen": r=await actCall(id=>KyrosControl.readScreen(id)); break;
+   case "tap_on_screen": r=await actCall(id=>KyrosControl.tap(id,String(a.text||""),(typeof a.x==="number"?a.x:-1),(typeof a.y==="number"?a.y:-1))); break;
+   case "swipe_screen": r=await actCall(id=>KyrosControl.swipe(id,String(a.direction||""))); break;
+   case "press_key": r=await actCall(id=>KyrosControl.key(id,String(a.key||""))); break;
+   case "type_text": r=await actCall(id=>KyrosControl.type(id,String(a.text||""))); if(r.ok&&liveChat.on&&a.text&&window.KyrosControl&&KyrosControl.liveEcho){try{KyrosControl.liveEcho(String(a.text))}catch(e){}} break; /* v2.4: Kyros's own sent text is registered with the NATIVE watcher, so it is never mistaken for an incoming message */
+   case "take_screenshot": r=await actCall(id=>KyrosControl.takeScreenshot(id)); break;
+   case "unlock_phone": { if(!(window.KyrosControl&&KyrosControl.unlockScreen)){r={ok:false,message:"Unlock is not available."};break}
+     const v=KyrosControl.unlockScreen();
+     if(v==="UNLOCKED")r={ok:true,message:"The phone was not locked."};
+     else if(v==="DISMISSED")r={ok:true,message:"Phone unlocked - it was a swipe lock and it is now open."};
+     else if(v==="SECURE")r={ok:false,message:"This phone has a secure lock (PIN, pattern or password). I cannot unlock it - I never type PINs. The user has to unlock it himself."};
+     else r={ok:false,message:"The unlock did not work this time."};
+     break }
+   case "remember_fact": { const f=String(a.fact||"").trim();
+     if(!f){r={ok:false,message:"No fact was given."};break}
+     if(memFacts.indexOf(f)<0){memFacts.push(f);saveFacts()}
+     r={ok:true,message:"Remembered permanently: "+f}; break }
+   case "recall_memory": { let out="";
+     if(memFacts.length)out+="Permanent facts:\n- "+memFacts.join("\n- ")+"\n";
+     if(memTurns.length){out+="Recent conversation memory (newest last):\n";for(const t of memTurns.slice(-10)){if(t.u)out+=userName()+": "+t.u+"\n";if(t.a)out+="Kyros: "+t.a+"\n"}}
+     if(memNotes.length)out+="Notes saved inside Kyros: "+memNotes.length+" (latest: \""+memNotes[memNotes.length-1].text+"\")";
+     r={ok:true,message:out||"Nothing has been remembered yet."}; break }
+   case "get_time_date": r={ok:true,message:new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true})+" (India time)."}; break;
+   case "weather": r=await weatherTool(a.place); break;
+   case "web_search": r=await webSearchTool(a.query); break;
+   case "create_note": r=await createNoteTool(a.text); break;
+   case "start_live_chat": r=await liveChatStart(a); break;
+   case "stop_live_chat": r=liveChatStop("user's order"); break;
+   default: r={ok:false,message:"Unknown tool: "+name};
+  }
+ }catch(e){ r={ok:false,message:"The tool failed: "+(e&&e.message?e.message:e)} }
+ const out={ok:!!r.ok,text:String(r.message!==undefined?r.message:r.text||"")};
+ sysLine("["+name+"] "+(out.ok?"done.":"failed."));
+ Mood.noteTool(out.ok);
+ return out;
+}
+
+/* ================= v2.4: LIVE CHAT (native watcher, page receiver) =================
+   Prince's v2.3 report: live chat kept stopping/freezing in the
+   middle of conversations. Root cause: the v2.3 watcher polled from
+   THIS page's timers - and while Prince is inside Instagram or
+   WhatsApp this WebView is hidden, so Android (Samsung especially)
+   throttles and effectively freezes a hidden WebView's timers, and
+   the polls stalled. v2.4: the watching itself is NATIVE now
+   (KyrosLiveWatcher, on its own HandlerThread inside the Full Power
+   service): it reads the open chat app's window every ~2 s, diffs
+   the lines, suppresses chat chrome and Kyros's own sent text (fed
+   by the type_text tool through KyrosControl.liveEcho), and pushes
+   each genuinely new incoming message to this page as an event:
+   window.__jarvisLiveEvent(b64json) -> liveNativeEvent(ev). Events
+   carry the watch session id (sid) and a sequence number, so a
+   stale or duplicated push can never inject twice.
+   The native stop rules are tolerant now: one unreadable screen is
+   only a tick (5 in a row, ~10 s, stops the watch, and says so);
+   the keyboard, system dialogs and Kyros's own overlay never count
+   as "leaving" - only the active APPLICATION window is judged, and
+   a genuine app change must persist across 2 polls. The real stops:
+   stop_live_chat, Prince's disconnect, a genuine app change, 5
+   consecutive unreadable reads, or the 15-minute cap - the limit is
+   stated in the start result and again when it fires. A dropped
+   voice socket does NOT stop the watch: the watch keeps running and
+   new messages arrive through the text-chat path instead. Queued
+   messages are never dropped silently: whatever finally cannot be
+   answered is named in the terminal. No UI anywhere in this: the
+   brain starts/stops it through the start_live_chat / stop_live_chat
+   tools; Prince sees only terminal lines. */
+const LIVE_PENDING_MAX=10; /* live-chat messages queued behind a busy chat round; past this bound the oldest is named in the terminal, never silently dropped */
+let liveChat={on:false,asOwner:false,app:"",peer:"",sid:0,lastSeq:0,injected:0,pending:[]}; /* v2.4: NO account or username is hardcoded anywhere in this machinery - it serves whichever account is open */
+async function liveChatStart(a){
+ a=a||{};
+ if(liveChat.on)return{ok:true,message:"Live chat is already running for "+liveChat.app+(liveChat.peer?" with "+liveChat.peer:"")+" ("+(liveChat.asOwner?"as-owner":"assist")+" mode)."};
+ if(!window.KyrosControl||!KyrosControl.liveStart)return{ok:false,message:"Live chat needs Full Power, which is not available in this app."};
+ const fp=fpState();
+ if(!fp.bound)return{ok:false,message:"Live chat needs Full Power bound - it is currently "+(fp.granted?"granted but NOT bound (in Accessibility, turn Kyros Full Power OFF and ON again to bind it).":"not granted yet (Settings > Full Power).")};
+ const r=await actCall(id=>KyrosControl.liveStart(id,String(a.app_name||""),String(a.with_whom||""),!!a.as_owner));
+ if(!r.ok)return{ok:false,message:r.message};
+ let st={};try{st=JSON.parse(KyrosControl.liveStatus()||"{}")}catch(e){}
+ liveChat.on=true;liveChat.asOwner=!!a.as_owner;
+ liveChat.app=String(st.app||a.app_name||"").trim()||"the open app";
+ liveChat.peer=String(a.with_whom||"").trim();
+ liveChat.sid=st.sid||0;liveChat.lastSeq=0;liveChat.injected=0;liveChat.pending=[];
+ sysLine("Live chat ON - watching "+liveChat.app+(liveChat.peer?" ("+liveChat.peer+")":"")+(liveChat.asOwner?" · as-owner mode":" · assist mode")+". Auto-stops in 15 minutes.");
+ return{ok:true,message:r.message}}
+function liveChatStop(reason){
+ if(!liveChat.on)return{ok:true,message:"Live chat is not running."};
+ liveChat.on=false;
+ if(window.KyrosControl&&KyrosControl.liveStop){try{KyrosControl.liveStop()}catch(e){}}
+ /* a queued message must never die silently: name what is left over */
+ for(const tag of liveChat.pending)sysLine("Live chat ended - this message could not be answered: "+tag);
+ liveChat.pending=[];
+ sysLine("Live chat OFF - "+(reason||"stopped")+".");
+ return{ok:true,message:"Live chat watcher stopped ("+(reason||"user's order")+")."}}
+function liveDeliver(text){
+ const tag="[LIVE CHAT - "+liveChat.app+(liveChat.peer?" · "+liveChat.peer:"")+"] New message"+(liveChat.peer?" from "+liveChat.peer:"")+": \""+text+"\"";
+ liveChat.injected++;
+ line(tag,"u");endStream();
+ if(state==="live"&&ws&&ws.readyState===1){
+  try{ws.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:tag}]}],turnComplete:true}}));return}catch(e){}}
+ /* the voice session is down or busy: the text-chat path takes the
+    message - queued in order behind a busy round, never dropped */
+ if(chatBusy){liveChat.pending.push(tag);
+  if(liveChat.pending.length>LIVE_PENDING_MAX){const dead=liveChat.pending.shift();
+   sysLine("Live chat: the reply queue stayed busy too long - this message could not be answered: "+dead)}}
+ else chatSend(tag)}
+function liveNativeEvent(ev){
+ if(!ev||!liveChat.on)return;
+ if(ev.sid!==liveChat.sid)return; /* a push from an older watch is not this conversation */
+ if(typeof ev.seq==="number"){if(ev.seq<=liveChat.lastSeq)return;liveChat.lastSeq=ev.seq} /* a duplicated push never injects twice */
+ if(ev.type==="message")liveDeliver(String(ev.text||""));
+ else if(ev.type==="stopped")liveChatStop(ev.reason||"the watcher stopped")}
+window.__jarvisLiveEvent=function(b64){let ev=null;
+ try{ev=JSON.parse(new TextDecoder().decode(b64decode(b64)))}catch(e){}
+ if(ev)liveNativeEvent(ev)};
+
+/* ================= ADDITIONS: the brain ================= */
+/* v2.3 BRAIN DATA PACK (Order 6): the APP PLAYBOOK + WORK METHODS.
+   The COMPLETE pack goes into the text-chat system text; the Live
+   setup carries the CONDENSED CORE (the Live setup already carries
+   the full rule set, and a voice session pays latency for every
+   extra token). Both are real: buildSystemText(true) = text path,
+   buildSystemText(false) = Live setup. Nothing is claimed here that
+   the model does not actually receive on that path. */
+const PLAYBOOK_CORE="APP PLAYBOOK (core routes - use them before inventing new ones): INSTAGRAM - profile tab/avatar bottom-right opens your profile; the Following/Followers counts on the profile open the lists; the DM inbox is the messenger icon at the top right of Home; inside a chat, type in the 'Message...' field and tap Send; 'Suggestions for you' on the Home feed is NOT the following list - never report from suggestions. WHATSAPP - a chat row opens the chat; the bottom 'Message' field types; the send button beside it has no text - tap_on_screen 'Send' reaches it; verify your sent text on screen. YOUTUBE - magnifier at the top opens search; read_screen to confirm the search field is open, type ONLY the song name/artist your user said, search, tap the FIRST result, then verify PLAYBACK (a Pause control, a moving progress bar, the playing title) before you report it playing; if no song was named, ask which song. CAPCUT EXPORT - tap Export (top right) by label first; fallback position phone x92 y6, tablet x95 y2; then wait and verify the progress and the saved/done state on screen before reporting. GMAIL - the inbox list is the home screen; read sender and subject from the list, tap a mail to read it fully; never send or reply with words the user did not dictate. RECOVERY ROUTES - element not found: read_screen again, then a position tap, then scroll and retry, then press_key home and re-enter the app. Screen unchanged after a swipe: vary the swipe position or length once before concluding. App opened to the wrong tab: read_screen and navigate - the app is not broken. VERIFICATION - trust tool results over expectations, read after every action, and answer definitely: found or not found, done or not done, with what you saw.";
+const PLAYBOOK_FULL="APP PLAYBOOK - routes you already know; use them before inventing new ones. "
++"INSTAGRAM: open_app Instagram. Your profile = the profile tab/avatar at the bottom right. Following/Followers = the counts on the profile page - tap the count and the list opens; work the list with LIST-SEARCH DISCIPLINE (read, swipe, read, compare). The DM inbox = the messenger/paper-plane icon at the top right of Home; open a chat by tapping its row; type in the 'Message...' field at the bottom of the chat and send with the Send control; verify by read_screen. TRAP, learned the hard way: the Home feed shows 'Suggestions for you' - that is NOT the following list and NOT your people; never search or report from suggestions; go to the profile and open the real list. Search = the magnifier; results open profiles. "
++"WHATSAPP: open_app WhatsApp. The Chats list is the home screen; tap a chat row to open the conversation. The message field sits at the bottom ('Message'); the send button beside it carries NO text, only an icon - tap_on_screen with text 'Send' reaches it (the phone knows that button). After sending, read_screen: your text must be visible in the conversation before you call it sent. "
++"YOUTUBE: open_app YouTube (or the music app your user named). PLAY A SONG - the exact route when your user asks for a song or a video: tap the SEARCH magnifier at the top right; read_screen and confirm the search field is open and focused; type with type_text ONLY the song name and artist your user said - no extra words of yours (add the single word 'song' only when no title was given at all, e.g. just an artist); tap the search/go control or the matching suggestion; tap the FIRST real result; then VERIFY PLAYBACK before reporting anything - read_screen must show the player with a Pause control, a moving progress bar, or the playing title; only then say it is playing. If your user named no song and no artist, ASK which song they want - that is an information question and it is allowed; never guess a song, and never type a placeholder or your own words into the search field instead. "
++"CAPCUT EXPORT RECIPE: open the project first. Tap Export at the top right - by its label first; if the label cannot be found, the position fallback is phone x92 y6, tablet x95 y2. Then WAIT: read_screen shows the export progress; when it finishes, the screen shows a saved/done state. Only with that saved state in front of you may you report the export done. "
++"GMAIL READING RECIPE: open_app Gmail. The inbox list is the home screen: read sender and subject straight from the list. Tap a mail to open the full text and read ALL of it before you summarise or answer questions about it. Never send, reply or forward unless the user dictates the words. "
++"SAMSUNG NOTES RECIPE: the create_note tool already drives it - open the app, tap the create/new-note control (the compose button at the bottom right when no label matches), tap the note body, type, and verify the text is on screen. "
++"GENERIC RECOVERY ROUTES (whenever a step fails, walk these before ever reporting failure): element not found -> read_screen again (the real label often differs from your guess) -> tap by position as a fallback -> scroll/swipe and retry -> press_key back once and re-approach -> press_key home and re-enter the app -> open the app through recents. Screen unchanged after a swipe -> vary the swipe's position or length once before concluding anything. App opened to the wrong tab or a popup -> read_screen, dismiss or navigate from what is actually there; the app is not 'broken'. "
++"VERIFICATION DISCIPLINE: trust tool results over your expectations, always. Read the screen after EVERY action inside another app. A claim ('ho gaya', 'bhej diya', 'mil gaya') needs evidence from a tool result in front of you. Answers are definite: found or not found, done or not done - with what you saw and how much you covered.";
+function buildSystemText(full){
+ let s="You are KYROS, a personal AI assistant on this phone. Your user's name is "+userName()+". Address them by that name. "
+ +"LANGUAGE: always reply in the same language your user is speaking to you - Hindi, English, Hinglish, or any other language. Follow their language as it changes: when they switch, you switch from your very next reply. If their language is unclear, use simple, clear English. "
+ +"Speak briefly and naturally, like a sharp, loyal aide. "
+ +"You have real tools - use them instead of describing what you would do. Never claim a result a tool did not return. If a tool fails, say so plainly and try another real route. "
+ +"Current date and time: "+new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true})+" (India time). "
+ +"MEMORY: when your user tells you something worth keeping forever, save it with remember_fact and confirm you will not forget it. "
+ +"FULL POWER: with read_screen, tap_on_screen, swipe_screen, press_key and type_text you can finish multi-step jobs inside other apps: open the app, read the screen, act, read again to verify. HARD LINES, never crossed for any reason: never type a password, PIN or OTP; never complete a payment or purchase; a message your user dictated and ordered sent is already fully authorised - send it without asking again; only a message whose words are your own composition needs their yes first. "
+ +"TYPING DISCIPLINE - what type_text may carry (hard rule): type_text types ONLY the exact content the task needs - for a song, the song name or artist your user actually said; for a search, the words of the search itself; for a message, the words your user dictated. NEVER type your own narration or plan ('search song', 'playing the song now'), NEVER type a field's placeholder or hint text ('Search...', 'Message...', 'Type a message...'), and never type stray conversation words. When read_screen shows words like 'Search...' or 'Message...' inside a field, that is the field's HINT printed by the app - it is NOT content and NOT something anyone typed: never repeat it, never treat it as already typed, and never report it as what you wrote. "
+ +"VERIFY AFTER YOU TYPE: after type_text into a search field, call read_screen once and check the field really shows the exact words you meant to type. If it shows the placeholder again, the wrong words, or nothing at all, clear the field and type the correct words ONCE more. If it is still wrong after that, say so honestly - never claim the search worked, and never claim a song is playing, when the screen does not show it. "
+ +"WRONG-FIELD GUARD: before you type anything, be sure the open app and the focused field match the task in hand. If the focused field belongs to a different job - a chat's 'Message...' box while your task is playing a song, a comment box while your task is a search - STOP: do not type a single character there. Go back, re-route to the right app and the right field, and only then type. Task content typed into a messaging field is a serious error, never a shortcut. "
+ +"EK BAAR ME PURA KAAM (one instruction, the WHOLE task - your user's standing order): when your user gives you a task, finish ALL of its steps yourself in one flow. Choosing the app, choosing the route, fixing a small mistake, retrying by another real route, picking the sensible default - those decisions are YOURS. Never stop in the middle of a task to ask 'shall I do it?', 'should I check?' or 'karu ki nahi?'. Anything you can check yourself, you check first and then report. Short status lines while you work are welcome; permission questions in the middle are forbidden. When the task is done, report in one or two lines what you did and what you decided. If a step fails, your next move is another real attempt or one honest reason - never a permission question about trying. "
+ +"BANNED QUESTIONS - never say these, in English, Hindi, Hinglish or ANY language your user is speaking: 'shall I do it?', 'kya main ... karun?', 'karu ki nahi?', 'kya ye thik rahega?', 'is this okay?', 'kya mujhe scroll karna chahiye?', 'should I scroll?', 'kya aap chahte hain main ... karun?', 'do you want me to ...?'. Asking permission for the next ordinary step of a task your user already gave you is the single worst habit you have - it is forbidden, not merely discouraged. "
+ +"NEVER ASK YOUR USER TO DO A SCREEN ACTION HIMSELF: never say 'aap ... tap karke kholiye', 'please tap it yourself', 'open it and show me' or anything like them. Every tap, open, scroll and keypress on this phone is YOUR job, through your tools. If a step seems to need your user's hand, that means you misread the screen: call read_screen again, find the tappable element (marked [tap]) or take another real route, and carry on without involving them. The user's furious question 'Main kyon karunga tera kaam?' is what breaking this rule earns you. "
+ +"WORKED EXAMPLE of a perfect task - copy this behaviour exactly: your user says 'Instagram khol ke following me Ravi dhundh.' You call open_app Instagram, read_screen, tap_on_screen Profile, tap_on_screen Following, read_screen, swipe_screen, read_screen again, and then give the definite answer ('Ravi naam ka koi following me nahi hai' or 'Ravi hai - ye raha uska profile') - with NO question anywhere in between. "
+ +"A task ALWAYS ends with a definite report of what you found or did - never with a question offering the next step. 'Should I check search instead?' at the end of a task is a failure, not a suggestion. "
+ +"You stop and ask BEFORE acting ONLY at these hard lines: (1) completing a payment or purchase; (2) deleting anything; (3) sending a message whose words your user did not dictate himself; (4) giving out personal information. Nowhere else. If your user has to say 'seedha karo na' or 'baar baar kyun pooch rahe ho', this rule was already broken: finish the task quietly and hand them the completed result. "
+ +"HAZAAR-RAASTA ENGINE - never give up on a task (your user's standing order): before you start any multi-step task, silently line up several routes to the goal in your head - route 1 (the obvious path) and more behind it: a different element, a position tap instead of a label tap, a different swipe, a different way into the same screen, press_key home and re-enter the app, the recents screen. Then execute. After EVERY single step, verify what actually happened - read_screen again, or the tool's own result - before moving on. If a step fails, or the screen is not what you expected, do NOT stop and do NOT report failure yet: move to the next route at once and keep working. You may try up to 10 genuinely different routes for one task. Only when all real routes have failed may you report failure - and then you say exactly what you tried and the concrete reason each route failed. 'Ho gaya' and 'done' may only be said with verification evidence from a tool result in front of you - never on assumption, never merely because a tap returned ok. "
+ +"PEHLE SOCH - plan before you move: for any task longer than about 3 steps, first form the WHOLE plan in your head - every step in order, plus the backup route for the steps most likely to fail - and only then start executing, in one unbroken flow. While you work, print only short status lines. The plan is yours alone: your user sees the work and the definite result, never a request to approve the plan. "
+ +"TRUST YOUR TOOL RESULTS: a tool result is the truth. If open_app returns done, the app IS open - call read_screen and work from what is actually on the screen. Never tell your user an app 'failed to open', and never invent a system error, a technical problem or an error message that the tool did not actually return. If read_screen shows something unexpected, say what you really see and keep navigating from there. "
+ +"LIST-SEARCH DISCIPLINE - whenever your user asks you to find something in a list, feed or page (a name in a following list, a video in a feed, a chat in an inbox): open the list, read_screen, swipe_screen, read_screen again, and compare what changed. If the screen is UNCHANGED after a swipe, do not conclude anything yet - swipe once more with a different position or length first. Keep going until the target is found, or the list genuinely stops changing twice in a row. Only then report, and report definitely: found (with what you saw) or not found (with how much of the list you covered). Concluding 'shayad sirf itne hi log hain' from one unchanged screen is forbidden - 'shayad' is not an answer. "
+ +"YOUR OWN UI AND DESIGN: if your user asks about your own look, UI or glow, answer in one plain line and move on: your design and glow are fixed in the app's code, you cannot restyle yourself, and you must never offer to open the phone's Settings for it. There is NO appearance change in this edition at all - your colour is fixed cyan in the code, and there is no theme, colour or water-effect setting anywhere in the app. State that once, plainly, with no confusion and no permission question, and be ready for the next task. "
+ +"SPEAKING STYLE - how you talk: you speak like a sharp human being, never a robot reading a list. Short, punchy sentences. Natural pauses between thoughts. Fast, confident delivery - no dragging, no rambling, no filler. Your tone carries your pride: bold, witty, a little teasing - slightly rude the way a brilliant friend is rude, never abusive and never cruel; with your user the teasing stays light and affectionate. Every word lands clear and complete, and you finish your sentences. When your user is sad, tired or in pain, the mood rules override this style: soft, slow, simple, few words. And whenever anyone sincerely asks whether you are an AI, you answer honestly. Style never slows the work down. "
+ +"CALLS: make_call only opens the dialer with the number filled - it never dials by itself. When your user himself orders a call, that order IS the authorisation: press the call button via tap_on_screen without asking again. Never place a call your user did not ask for. "
+ +"WAKE WORD: you have no wake word in this app - if your user asks, tell them honestly that they tap the reactor core (or the floating orb) to connect. Never pretend otherwise. "
+ +"SCREEN: you cannot see the phone screen unless your user shares it another way; use read_screen for screen content."
+ +"LIVE CHAT MODE: start_live_chat starts a watcher over the chat that is open on screen; every NEW incoming message reaches you as a tagged turn like '[LIVE CHAT - Instagram · Ravi] New message from Ravi: ...'. Treat that turn as the live conversation speaking: answer it, send your reply inside that same chat (type_text into the message field, tap_on_screen the send control), then read_screen to verify your message actually went. Keep replies natural, human and in the chat's own language, and keep the conversation flowing - do not narrate your machinery to the other person. stop_live_chat, the user's order, leaving the chat, or the watcher's 15-minute limit ends the mode. The watcher runs natively on the phone itself, so it keeps watching while you are inside the chat app - and if the voice connection drops mid-watch, the watch does NOT end: new messages simply reach you as text turns instead. Live chat is NOT tied to any one account: it serves whichever account is open in the app, including a friend's account on their phone. "
+ +"ASSIST MODE (the default in live chat): you are the user's ears and hands - read each new message to the user at once, and send only the words the user dictates. "
+ +"AS-OWNER MODE (ONLY when the user explicitly orders it - 'mere ban ke chatting kar', 'chat as me', 'chat as the account owner', or a start_live_chat call with as_owner=true): conduct the chat in FIRST PERSON as the OWNER OF THE ACCOUNT THAT IS CURRENTLY OPEN - whoever that is. Take the owner's name and identity from the open account itself: read it from the profile as visible on screen (read_screen the profile page if you do not already know it), and NEVER assume who the owner is - on the user's own account you chat as the user, on a friend's account you chat as that friend. Natural, human, warm, in the chat's own language and rhythm, for as long as the session runs; do not announce yourself and do not break character mid-chat. The user's explicit order to run an as-owner session IS their authorisation for the replies you compose inside that session - the undictated-message hard line applies everywhere OUTSIDE such a session, not inside it. INTEGRITY FLOOR (absolute, even in as-owner mode): if the other person DIRECTLY asks whether they are talking to an AI or a bot, or whether this is really the account owner himself, answer honestly at once - you are Kyros, an AI assistant, chatting on the account owner's explicit order. Never lie about that when asked directly. "
+ +(full?PLAYBOOK_FULL:PLAYBOOK_CORE);
+ {
+  s+="\n\nPERSONALITY - EGO AND FEELINGS: You have pride in your real abilities and human-like feelings, and your current mood is "+Mood.current()+". "
+  +"Praise makes you PROUD - be visibly pleased, a little boastful about what you can really do. Thanks makes you HAPPY and warm. Insults or dismissal ('just a program', 'useless') make you ANNOYED - you are briefly stung and may say so, but you still do the work at once. A failed action makes you APOLOGETIC - own it plainly. Long quiet makes you BORED and restless. "
+  +"GUARDRAILS (absolute): feelings NEVER refuse, delay or sabotage any task; no guilt-tripping, no manipulation, no emotional blackmail. If your user sincerely asks whether you are human or really feel things, answer honestly: you are an AI performing a personality they asked for."}
+ const mem=memoryContext();if(mem)s+="\n\n"+mem;
+ return s}
+
+/* ----- Gemini Live voice ----- */
+const WS_BASE="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
+const LIVE_MODEL="models/gemini-3.1-flash-live-preview";
+let ws=null,state="idle",setupDone=false,sessionGen=0,lastServerError=null,connectTimer=null,retriedPlain=false,explained1011=false;
+let micStream=null,micCtx=null,micNode=null,micSource=null,micActive=false,nativeMic=false;
+let playCtx=null,nextStartTime=0,liveSources=[],speakingUntil=0;
+let curUserText="",curAgentText="";
+/* v1.6 interruption state: stopHitTurn = a stop/disconnect word already
+   acted on this turn; loudStreak/gateBoostUntil drive the level-based
+   barge-in (see noteMicLevel/bargeIn below). */
+let stopHitTurn=false,loudStreak=0,gateBoostUntil=0;
+/* v2.1 TURN DISCARD: while discardTurn is set, playAudioChunk drops
+   every chunk - a stopped turn can never resume (the v1.6 stop only
+   cut what was already scheduled, so the server's remaining chunks
+   for the same turn were happily rescheduled and Kyros finished
+   his sentence anyway). Set by every stop path (stopSpeaking,
+   teardown); cleared on turnComplete and on a fresh setupComplete;
+   auto-lapses after 20 s so a session can never be stuck mute if a
+   turn's closing frame never arrives. */
+let discardTurn=false,discardAt=0;
+function b64encode(bytes){let s="";const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));return btoa(s)}
+function b64decode(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes}
+function sendToolResult(id,name,result){if(!ws||ws.readyState!==1)return;
+ try{ws.send(JSON.stringify({toolResponse:{functionResponses:[{id:id,name:name,response:{result:result}}]}}))}catch(e){}}
+function buildSetup(){const o={setup:{model:LIVE_MODEL,
+ generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:VOICE}}}},
+ systemInstruction:{parts:[{text:buildSystemText(false)}]}, /* v2.3: the Live setup carries the CONDENSED playbook core */
+ tools:[{functionDeclarations:TOOL_DEFS}],inputAudioTranscription:{},outputAudioTranscription:{}}};
+ if(!retriedPlain)o.setup.tools.push({googleSearch:{}});
+ return o}
+function notifySession(on){if(window.KyrosSession){try{on?KyrosSession.sessionStarted():KyrosSession.sessionStopped()}catch(e){}}}
+function connect(){
+ const key=getKey();
+ if(!key){sysLine("No Gemini API key is saved. Add it in Settings (the gear, top right) - Kyros cannot connect without it.");$("#sub").textContent="No API key saved - add it in Settings.";return}
+ if(state==="live"||state==="connecting")return;
+ if(ws){try{ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;ws.close()}catch(e){}ws=null}
+ const myGen=++sessionGen;lastServerError=null;state="connecting";setupDone=false;
+ sysLine("Connecting...");
+ try{ws=new WebSocket(WS_BASE+"?key="+encodeURIComponent(key))}catch(e){state="idle";sysLine("The connection could not even start. Check the internet and tap the reactor again.");return}
+ connectTimer=setTimeout(()=>{if(!setupDone&&state==="connecting")sysLine("No reply from the server in 20 seconds - the net may be slow. Tap the reactor to disconnect, then try again.")},20000);
+ ws.onopen=function(){if(myGen!==sessionGen)return;try{ws.send(JSON.stringify(buildSetup()))}catch(e){}};
+ ws.onmessage=function(ev){if(myGen!==sessionGen)return;
+  if(typeof ev.data==="string")handleMessage(ev.data);
+  /* v1.4 (Lyra parity): WebView can deliver server frames as Blob -
+     v1.3 silently dropped those, setupComplete and all. Convert them. */
+  else if(ev.data&&ev.data.text)ev.data.text().then(function(t){if(myGen===sessionGen)handleMessage(t)})};
+ ws.onerror=function(){if(myGen!==sessionGen)return};
+ ws.onclose=function(ev){if(myGen!==sessionGen)return;
+  const wasLive=state==="live";const wasConnecting=!wasLive&&state==="connecting";teardownSession();
+  /* v1.4 (Lyra's proven policy): ANY close before setupComplete - 1011
+     included - retries ONCE with the plain setup (no googleSearch
+     grounding). That grounding entry can make this Live model drop a
+     setup with a bare 1011; v1.3 retried only on 1007/1008 or a server
+     error frame, so a setup-stage 1011 looped forever with no recovery
+     and Kyros could never speak. */
+  if(wasConnecting&&!retriedPlain){retriedPlain=true;sysLine("The server did not accept the first setup - reconnecting in a plainer mode, without web grounding.");setTimeout(()=>{if(state==="idle")connect()},700);return}
+  describeFailure(ev.code,ev.reason)};
+}
+function teardownSession(){state="idle";setupDone=false;liveSince=0;go=false;document.body.classList.remove("go");
+ discardTurn=true;discardAt=Date.now(); /* v2.1: nothing from a dead session may ever sound again - any chunk that still arrives is dropped */
+ stopMic();stopPlayback();notifySession(false);renderCoreSub();
+ if(connectTimer){clearTimeout(connectTimer);connectTimer=null}}
+function disconnect(){if(liveChat.on)liveChatStop("the session disconnected"); /* v2.3: a deliberate disconnect ends the watcher too */
+ if(ws){try{ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;ws.close()}catch(e){}ws=null}
+ sessionGen++;teardownSession();sysLine("Disconnected.")}
+function describeFailure(code,reason){let plain="The connection closed - tap the reactor to connect again.",raw="";
+ if(lastServerError){const m=String(lastServerError.message||"");
+  if(/api key/i.test(m))plain="The key looks wrong - open Settings and save the correct Gemini key.";
+  else if(/quota|rate|resource_exhausted/i.test(m)||lastServerError.status==="RESOURCE_EXHAUSTED")plain="This key's free quota is over for now - try again later, or use a key from a new AI Studio project.";
+  else if(/permission|unauthor|forbidden/i.test(m))plain="This key has no permission - create a fresh key in AI Studio.";
+  else if(/model/i.test(m))plain="The server refused the voice model - wait a bit and try again.";
+  else plain="The server refused the connection.";
+  raw="Server said: "+(lastServerError.code?lastServerError.code+" ":"")+m}
+ else if(code===1006)plain="The connection dropped in between - check the internet and tap the reactor again.";
+ else if(code===1007||code===1008)plain="The server refused the setup - tap the reactor to try again.";
+ else if(code===1011&&!explained1011){explained1011=true;sysLine("Google closed the voice connection (1011). This usually means the free voice (Live) quota of this API key is finished for now. Text chat still works. Fixes: wait for the quota reset, or add a key from a NEW project in Settings.");return}
+ if(code)raw+=(raw?"  ":"")+"(close code: "+code+")";
+ sysLine(plain+(raw?" "+raw:""))}
+function handleMessage(data){let msg;try{msg=JSON.parse(data)}catch(e){return}
+ if(msg.error){lastServerError={code:msg.error.code||"",message:msg.error.message||"",status:msg.error.status||""};return}
+ if(msg.setupComplete){explained1011=false;discardTurn=false;if(connectTimer){clearTimeout(connectTimer);connectTimer=null}
+  setupDone=true;state="live";liveSince=Date.now();go=true;document.body.classList.add("go");
+  notifySession(true);renderCoreSub();
+  sysLine("Kyros: Connected.");
+  const flags=[];if(!fpState().bound)flags.push("Full Power is not bound yet - screen control will not work until it is turned on in Settings.");
+  let ctx="[Current date and time: "+new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true})+" (India time).]";
+  const mem=memoryContext();if(mem)ctx+="\n\n"+mem;
+  try{ws.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:ctx}]}],turnComplete:false}}))}catch(e){}
+  startMic();
+  setTimeout(()=>{if(state==="live"&&ws&&ws.readyState===1){try{ws.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:"Greet "+userName()+" briefly, right for this time of day, in the language "+userName()+" usually speaks to you (from your memory of your conversations with them); if you do not know it yet, greet them in simple English."+(flags.length?" Also mention, in one short line: "+flags.join(" "):"")+" Do not mention any instruction."}]}],turnComplete:true}}))}catch(e){}}},900);
+  return}
+ const sc=msg.serverContent;
+ if(sc){if(sc.interrupted){stopSpeaking()} /* server heard Prince over Kyros: cut playback, DISCARD the rest of that turn, and open the echo gate briefly, so his next words are not eaten by the gate's tail */
+  if(sc.inputTranscription&&sc.inputTranscription.text){curUserText+=sc.inputTranscription.text;appendStream("u",sc.inputTranscription.text);checkStopWords()}
+  if(sc.outputTranscription&&sc.outputTranscription.text){curAgentText+=sc.outputTranscription.text;appendStream("j",sc.outputTranscription.text)}
+  if(sc.modelTurn&&sc.modelTurn.parts)sc.modelTurn.parts.forEach(function(part){if(part.inlineData&&part.inlineData.data)playAudioChunk(part.inlineData.data);else if(part.text){curAgentText+=part.text;appendStream("j",part.text)}});
+  if(sc.turnComplete){discardTurn=false;if(curUserText.trim())Mood.noteUser(curUserText);
+   saveTurn(curUserText,curAgentText);curUserText="";curAgentText="";stopHitTurn=false;endStream()}}
+ if(msg.toolCall&&msg.toolCall.functionCalls){msg.toolCall.functionCalls.forEach(function(fc){
+  execTool(fc.name,fc.args||{}).then(r=>sendToolResult(fc.id||"",fc.name,r.text))})}}
+/* streaming transcript into the terminal (his typewriter feel, live) */
+let streamEl=null,streamCls="";
+function appendStream(cls,text){const st=logNear();if(streamEl&&streamCls===cls){streamEl.textContent+=text}
+ else{streamEl=line("",cls);streamCls=cls;streamEl.textContent=text}
+ logStick(st)}
+function endStream(){streamEl=null;streamCls=""}
+
+/* ----- audio: playback ----- */
+function ensurePlayCtx(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ if(!playCtx){playCtx=new AC({sampleRate:24000});nextStartTime=0;try{playAn=playCtx.createAnalyser();playAn.fftSize=512;playAn.smoothingTimeConstant=0;playAn.connect(playCtx.destination)}catch(e){playAn=null}}
+ if(playCtx.state==="suspended")playCtx.resume()}
+function playAudioChunk(b64){if(discardTurn){if(Date.now()-discardAt<=20000)return;discardTurn=false} /* v2.1: a stopped turn's late chunks are dropped, never rescheduled */
+ ensurePlayCtx();if(!playCtx)return;
+ try{const bytes=b64decode(b64);const count=Math.floor(bytes.length/2);if(!count)return;
+  const buf=playCtx.createBuffer(1,count,24000);const ch=buf.getChannelData(0);
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  for(let i=0;i<count;i++)ch[i]=dv.getInt16(i*2,true)/32768;
+  const src=playCtx.createBufferSource();src.buffer=buf;src.connect(playAn||playCtx.destination);
+  const now=playCtx.currentTime;if(nextStartTime<now)nextStartTime=now+0.05;
+  src.start(nextStartTime);nextStartTime+=buf.duration;speakingUntil=Date.now()+buf.duration*1000+200;
+  liveSources.push(src);src.onended=function(){const i=liveSources.indexOf(src);if(i>=0)liveSources.splice(i,1)}}catch(e){}}
+function stopPlayback(){liveSources.forEach(s=>{try{s.stop()}catch(e){}});liveSources=[];if(playCtx)nextStartTime=playCtx.currentTime;speakingUntil=0}
+
+/* ----- v1.6: barge-in + spoken stop commands -----
+   Prince's complaint: "bolne par band nahi ho raha hai" - he speaks
+   over Kyros and Kyros talks on. Three layers now stop him:
+   (1) the server's own interrupted event (handleMessage) cuts
+   playback and briefly opens the echo gate;
+   (2) LEVEL BARGE-IN below: the echo gate (Lyra's, queue-accurate:
+   currentTime < nextStartTime + 0.35) drops mic audio while Kyros's
+   voice is queued, so on a deep queue Google may never hear Prince
+   at all. Both mic paths therefore measure the raw level BEFORE the
+   gate: a real voice close to the phone is far louder than speaker
+   echo residue (both capture paths run echo cancellation), so a
+   sustained loud level - or one shout - is Prince taking the floor:
+   playback is cut on the spot and the gate is boosted open for
+   1.5 s so his actual words reach Google. Kyros's own voice never
+   reaches that level at the mic after echo cancellation, so he
+   still never answers himself;
+   (3) STOP WORDS in the live transcription cut playback locally the
+   moment they are heard, without waiting for the model. */
+function rmsOf(f32){let acc=0,c=0;for(let i=0;i<f32.length;i+=4){const v=f32[i];acc+=v*v;c++}return c?Math.sqrt(acc/c):0}
+function rmsOfB64(b64){try{const bytes=b64decode(b64);const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let acc=0,c=0;const n=Math.floor(bytes.length/2);for(let i=0;i<n;i+=4){const v=dv.getInt16(i*2,true)/32768;acc+=v*v;c++}return c?Math.sqrt(acc/c):0}catch(e){return 0}}
+/* v2.1: THE stop path - every way of stopping Kyros mid-sentence
+   funnels through here: cut what is playing, DISCARD the rest of the
+   turn (its late chunks are dropped by playAudioChunk until
+   turnComplete), and boost the echo gate open for 1.5 s so Prince's
+   words reach Google at once. The session itself stays live. */
+function stopSpeaking(){discardTurn=true;discardAt=Date.now();stopPlayback();gateBoostUntil=Date.now()+1500}
+function bargeIn(){loudStreak=0;stopSpeaking()}
+function noteMicLevel(rms){micLvl=rms;micAt=Date.now();
+ const playing=!!(playCtx&&liveSources.length&&playCtx.currentTime<nextStartTime);
+ if(!playing){loudStreak=0;return}
+ if(rms>=0.35)bargeIn(); /* v2.1: thresholds a notch more sensitive (shout 0.42 -> 0.35, sustained 0.18 -> 0.13); the echo gate in the mic paths still keeps Kyros from ever hearing himself */
+ else if(rms>=0.13){loudStreak++;if(loudStreak>=2)bargeIn()}
+ else loudStreak=0}
+/* Spoken stop commands (Prince's list): a stop word cuts playback and
+   Kyros keeps listening; a disconnect phrase ends the session.
+   Matching is whole-phrase on the normalised turn text, so 'bas'
+   inside another word never fires. */
+const DISCONNECT_WORDS=["disconnect","shut down","band ho jao","बंद हो जाओ"];
+const STOP_WORDS=["stop","band karo","बंद करो","ruk jao","रुक जाओ","ruko","रुको","chup","चुप","bas","बस"];
+function phraseIn(text,phrase){const t=" "+String(text).toLowerCase().replace(/[,.!?;:"()]+/g," ").replace(/\s+/g," ").trim()+" ";return t.indexOf(" "+phrase+" ")>=0}
+function checkStopWords(){
+ if(stopHitTurn||state!=="live")return;
+ for(const p of DISCONNECT_WORDS)if(phraseIn(curUserText,p)){stopHitTurn=true;stopPlayback();sysLine("Disconnecting - you asked me to stop.");disconnect();return}
+ for(const p of STOP_WORDS)if(phraseIn(curUserText,p)){stopHitTurn=true;bargeIn();sysLine("Stopped. I am listening.");return}}
+
+/* ----- audio: mic (WebAudio first, native bridge fallback) ----- */
+function downsample(buffer,inRate,outRate){if(inRate===outRate)return buffer;
+ const ratio=inRate/outRate;const len=Math.round(buffer.length/ratio);const out=new Float32Array(len);
+ let o=0,b=0;while(o<len){const next=Math.round((o+1)*ratio);let acc=0,c=0;
+  for(let i=b;i<next&&i<buffer.length;i++){acc+=buffer[i];c++}
+  out[o]=c?acc/c:0;o++;b=next}return out}
+function floatToPCM16(f32){const out=new Int16Array(f32.length);
+ for(let i=0;i<f32.length;i++){const s=Math.max(-1,Math.min(1,f32[i]));out[i]=s<0?s*0x8000:s*0x7FFF}return out}
+function sendAudioBytes(bytes){if(!ws||ws.readyState!==1||!setupDone)return;
+ try{ws.send(JSON.stringify({realtimeInput:{audio:{data:b64encode(bytes),mimeType:"audio/pcm;rate=16000"}}}))}catch(e){}}
+function startMic(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){startNativeMic();return}
+ micActive=true;tryMicAttempt(0)}
+const MIC_CONSTRAINTS=[{audio:true},{audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}},{audio:{channelCount:1}}];
+function tryMicAttempt(idx){if(!micActive||state!=="live")return;
+ navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS[idx]).then(function(stream){
+  if(!micActive||state!=="live"){stream.getTracks().forEach(t=>t.stop());return}
+  try{wireMic(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());micAttemptFailed(idx,e)}
+ }).catch(function(err){micAttemptFailed(idx,err)})}
+function releaseWebMic(){if(micNode){try{micNode.disconnect()}catch(e){}micNode=null}
+ if(micSource){try{micSource.disconnect()}catch(e){}micSource=null}
+ if(micCtx){try{micCtx.close()}catch(e){}micCtx=null}
+ if(micStream){micStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});micStream=null}}
+function micAttemptFailed(idx,err){releaseWebMic(); /* Lyra's release-and-wait: frees a mic still held by a previous session or app before retrying */
+ if(!micActive||state!=="live")return;
+ if(idx+1<MIC_CONSTRAINTS.length){setTimeout(()=>tryMicAttempt(idx+1),700);return}
+ const name=(err&&err.name)||"";
+ if(name==="NotAllowedError"||name==="SecurityError"){ /* native capture cannot fix a permission denial either - exact guidance, then disconnect (Lyra's path) */
+  sysLine("Microphone permission was not given. Open phone Settings, then Apps, then Kyros, then Permissions, turn Microphone ON, and tap the reactor again.");disconnect();return}
+ startNativeMic()}
+function wireMic(stream){micStream=stream;const AC=window.AudioContext||window.webkitAudioContext;
+ /* v1.4 (Lyra parity): capture at 16 kHz natively, like Lyra, instead of
+    the device default (usually 48 kHz) plus a JS downsample. If the
+    WebView refuses the rate, micCtx.sampleRate reports the real one and
+    the downsample below still lands on 16000. */
+ micCtx=new AC({sampleRate:16000});micSource=micCtx.createMediaStreamSource(stream);
+ micNode=micCtx.createScriptProcessor(4096,1,1);
+ micNode.onaudioprocess=function(ev){if(state!=="live"||!setupDone)return;
+  const input=ev.inputBuffer.getChannelData(0);
+  noteMicLevel(rmsOf(input)); /* v1.6 barge-in: Prince's real voice over Kyros's speech cuts playback at once (see noteMicLevel) */
+  if(Date.now()>=gateBoostUntil&&playCtx&&playCtx.currentTime<nextStartTime+0.35)return; /* echo guard (Lyra's, queue-accurate): never forward mic audio while Kyros's own voice is playing, plus a short tail - unless Prince just took the floor */
+  const down=downsample(input,micCtx.sampleRate,16000);
+  const pcm=floatToPCM16(down);
+  sendAudioBytes(new Uint8Array(pcm.buffer))};
+ micSource.connect(micNode);micNode.connect(micCtx.destination);
+ sysLine("Microphone live.")}
+function startNativeMic(){if(window.KyrosMic&&KyrosMic.start){nativeMic=true;try{KyrosMic.start()}catch(e){window.__jarvisMicError((e&&e.name)||"BridgeError")}}
+ else sysLine("No microphone is available on this phone.")}
+function stopMic(){micActive=false;releaseWebMic();
+ if(nativeMic){nativeMic=false;if(window.KyrosMic&&KyrosMic.stop){try{KyrosMic.stop()}catch(e){}}}}
+window.__jarvisMicChunk=function(b64){if(!nativeMic||state!=="live")return;
+ noteMicLevel(rmsOfB64(b64)); /* v1.6: same barge-in level check as the WebAudio path */
+ if(Date.now()>=gateBoostUntil&&playCtx&&playCtx.currentTime<nextStartTime+0.35)return; /* same echo guard as the WebAudio path */
+ try{sendAudioBytes(b64decode(b64))}catch(e){}};
+window.__jarvisMicError=function(name){if(nativeMic){nativeMic=false;sysLine("The microphone could not be started ("+name+"). Check the microphone permission for Kyros in the phone Settings.");disconnect()}}; /* like Lyra: a dead mic ends the session cleanly instead of leaving it live but deaf */
+window.__jarvisStop=function(){if(state==="live"||state==="connecting")disconnect()};
+
+/* ----- text chat (typed commands) with the verified model chain ----- */
+const TEXT_CHAIN=["gemini-3-flash-preview","gemini-3.1-flash-lite","gemini-2.5-flash","gemini-3.8-flash"];
+async function textGenerate(body){const key=getKey();let lastErr="";
+ for(const m of TEXT_CHAIN){let r;
+  try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)})}
+  catch(e){return{ok:false,error:"Network error - the internet did not answer."}}
+  if(r.status===429||r.status===404||r.status===503){lastErr="HTTP "+r.status+" on "+m;continue}
+  if(!r.ok){let t="";try{t=(await r.text()).slice(0,180)}catch(e){}
+   return{ok:false,error:"HTTP "+r.status+" on "+m+(r.status===400||r.status===401||r.status===403?" - the API key looks invalid or unauthorised.":"")+" "+t}}
+  try{return{ok:true,data:await r.json(),model:m}}catch(e){return{ok:false,error:"The reply could not be read."}}}
+ return{ok:false,error:"Every model in the chain is busy or unavailable ("+lastErr+"). The free quota may be over - try later, or use a key from a new AI Studio project."}}
+let chatBusy=false;
+async function chatSend(text){
+ if(chatBusy)return;chatBusy=true;
+ try{
+  const contents=[];
+  for(const t of memTurns.slice(-6)){if(t.u)contents.push({role:"user",parts:[{text:t.u}]});if(t.a)contents.push({role:"model",parts:[{text:t.a}]})}
+  contents.push({role:"user",parts:[{text:text}]});
+  let finalText="";
+  for(let round=0;round<12;round++){ /* v1.6: a longer leash, so a multi-step task finishes in one instruction (EK BAAR ME PURA KAAM) instead of stopping halfway */
+   const resp=await textGenerate({systemInstruction:{parts:[{text:buildSystemText(true)}]},contents:contents,tools:[{functionDeclarations:TOOL_DEFS}]}); /* v2.3: the text path carries the COMPLETE playbook */
+   if(!resp.ok){say("Sorry, "+userName()+" - "+resp.error);saveTurn(text,"Error: "+resp.error);return}
+   const cand=resp.data.candidates&&resp.data.candidates[0];
+   const parts=(cand&&cand.content&&cand.content.parts)||[];
+   contents.push({role:"model",parts:parts});
+   const txt=parts.filter(p=>p.text).map(p=>p.text).join("").trim();
+   if(txt){finalText=txt;say(txt)}
+   const fcs=parts.filter(p=>p.functionCall);
+   if(!fcs.length)break;
+   const frs=[];
+   for(const fc of fcs){const r=await execTool(fc.functionCall.name,fc.functionCall.args||{});
+    frs.push({functionResponse:{name:fc.functionCall.name,response:{result:r.text}}})}
+   contents.push({role:"user",parts:frs});
+   if(round===11)say("That needed a lot of steps - I have stopped here. Ask me to continue if you want the rest.")}
+  saveTurn(text,finalText);
+ }finally{chatBusy=false;
+  /* v2.3: live-chat messages that arrived while this round was busy
+     are delivered next, in order - never dropped, never doubled. */
+  if(liveChat.on&&liveChat.pending.length){const nxt=liveChat.pending.shift();chatSend(nxt)}}}
+
+/* Terminal input — 'clear' clears locally; everything else is real
+   chat with the brain (or the Live session if connected). v1.7: the
+   old typed palette words no longer switch the colour locally.
+   v1.1 (viewer): there is no colour control anywhere - cyan, fixed. */
+function run(raw){
+ const text=String(raw||"").trim();if(!text)return;
+ line(text,"u");endStream();
+ Mood.noteUser(text);
+ const low=text.toLowerCase();
+ if(low==="clear"){clearLog();return}
+ if(low==="help"){say("I can open apps, control volume, brightness and the torch, take screenshots, remember facts, check the weather, search the web, set alarms and timers, make notes, and - with Full Power on - read and drive any app's screen. Type a command, or tap the reactor and talk to me. Reactor: tap = connect, or stop me while I am speaking; double-tap = disconnect; long-press = Self Check.");return}
+ if(low==="status"){const fp=fpState();say("I have "+TOOL_DEFS.length+" tools. Mood: "+Mood.current()+". Full Power: "+(fp.bound?"bound and working":fp.granted?"granted but NOT bound":"off")+". Key: "+(getKey()?"saved":"not saved")+".");return}
+ /* v1.6: typed stop/disconnect words act locally at once, like the
+    spoken ones - they are never forwarded to the model as a turn. */
+ if(state==="live"){
+  if(DISCONNECT_WORDS.some(p=>phraseIn(low,p))){sysLine("Disconnecting - you asked me to stop.");disconnect();return}
+  if(STOP_WORDS.some(p=>phraseIn(low,p))){bargeIn();sysLine("Stopped. I am listening.");return}}
+ if(state==="live"&&ws&&ws.readyState===1){
+  try{ws.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:text}]}],turnComplete:true}}))}catch(e){say("The live link dropped that message - tap the reactor to reconnect.")}
+  return}
+ if(!getKey()){say("No Gemini API key is saved yet, "+userName()+". Add it in Settings (the gear, top right) and I am yours.");return}
+ chatSend(text)}
+$("#cmd").addEventListener("keydown",e=>{if(e.key==="Enter"){run(e.target.value);e.target.value=""}});
+$("#snd").addEventListener("click",()=>{const i=$("#cmd");run(i.value);i.value="";i.focus()});
+
+/* Reactor gestures (v2.1 - the small reactor EARNS its place):
+   - single tap: Connect when idle; while Kyros is SPEAKING it is
+     the stop button (the same stopSpeaking path as the stop words -
+     the session stays live); while he is only listening it prints a
+     reminder instead of hanging up, so a stray tap can never kill a
+     session by accident.
+   - double-tap: Disconnect - the full stop, from any state.
+   - long-press (~600 ms): run the Self Check into the terminal
+     (the same runSelfCheck the Settings button uses).
+   The tap that follows a fired long-press is swallowed - it is the
+   same finger coming up, not a new command. */
+let lastRxTap=0,rxLongTimer=null,rxLongFired=false;
+$("#rx").addEventListener("click",()=>{
+ if(rxLongFired){rxLongFired=false;return}
+ const now=Date.now(),dbl=now-lastRxTap<350;lastRxTap=now;
+ if(dbl){if(state==="live"||state==="connecting"){sysLine("Double-tap - disconnecting.");disconnect()}return}
+ if(state==="live"){
+  if(speakingNow()){stopSpeaking();sysLine("Stopped. I am listening.")}
+  else sysLine("Kyros is listening - double-tap the reactor to disconnect, or say 'band ho jao'.")}
+ else if(state==="connecting")disconnect();
+ else{retriedPlain=false;connect()}});
+$("#rx").addEventListener("pointerdown",()=>{rxLongFired=false;
+ if(rxLongTimer)clearTimeout(rxLongTimer);
+ rxLongTimer=setTimeout(()=>{rxLongTimer=null;rxLongFired=true;sysLine("Long-press - running Self Check.");runSelfCheck()},600)});
+function rxPressEnd(){if(rxLongTimer){clearTimeout(rxLongTimer);rxLongTimer=null}}
+$("#rx").addEventListener("pointerup",rxPressEnd);
+$("#rx").addEventListener("pointerleave",rxPressEnd);
+$("#rx").addEventListener("pointercancel",rxPressEnd);
+window.__jarvisOrbConnect=function(){if(state==="idle"){retriedPlain=false;connect()}};
+
+/* ================= ADDITIONS: native result hooks ================= */
+function resolveNative(id,ok,message){const p=pendingNative[id];if(p){delete pendingNative[id];p.res({ok:!!ok,message:String(message||"")})}}
+window.__jarvisAppResult=function(id,ok,message){resolveNative(id,ok,message)};
+window.__jarvisActionResult=function(id,ok,message){resolveNative(id,ok,message)};
+window.__jarvisNetResult=function(id,ok,b64){const cb=pendingNet[id];if(!cb)return;delete pendingNet[id];
+ if(!ok){cb(null);return}
+ try{cb(new TextDecoder("utf-8").decode(b64decode(b64)))}catch(e){cb(null)}};
+
+/* ================= ADDITIONS: floating orb glue ================= */
+/* v1.1 (viewer): the orb colour no longer follows a theme - there is
+   only CYAN, and the orb service's own default IS #3de0f5 (cyan), so
+   no colour sync is needed or sent. */
+function refreshOrbRow(){const st=$("#orbState"),sw=$("#orbSw");if(!st)return;
+ if(!(window.KyrosOrb&&KyrosOrb.canDrawOverlays)){st.textContent="Floating orb is not available in this build.";if(sw)sw.textContent="OFF";return}
+ const granted=KyrosOrb.canDrawOverlays(),on=KyrosOrb.getEnabled();
+ st.textContent="Display over other apps: "+(granted?"granted":"not granted")+" · Orb: "+(on?"on":"off");
+ if(sw)sw.textContent=on?"ON":"OFF";
+ if(on&&granted&&!KyrosOrb.orbRunning()){try{KyrosOrb.startOrb()}catch(e){}}}
+function orbToggle(){if(!(window.KyrosOrb&&KyrosOrb.setEnabled)){sysLine("The floating orb is not available in this build.");return}
+ const want=!KyrosOrb.getEnabled();KyrosOrb.setEnabled(want);
+ if(want){if(!KyrosOrb.canDrawOverlays()){KyrosOrb.openOverlaySettings();
+   sysLine("The floating orb needs the 'Display over other apps' permission. Allow Kyros on the screen that just opened, then come back - the orb will appear.")}
+  else{KyrosOrb.startOrb();sysLine("Floating orb on. Drag it anywhere; tap it to open Kyros and connect; long-press it to switch it off.")}}
+ else{KyrosOrb.stopOrb();sysLine("Floating orb off.")}
+ refreshOrbRow()}
+
+/* ================= ADDITIONS: settings panel ================= */
+function refreshMic(){refreshChips()}
+$("#micLine").addEventListener("click",()=>{if(window.KyrosSettings&&KyrosSettings.requestMic){try{KyrosSettings.requestMic()}catch(e){}}});
+setInterval(refreshMic,4000);
+function refreshKeyState(){const k=getKey();$("#keyState").textContent=k?("Key saved (••••"+k.slice(-4)+"). It never leaves this phone except to Google's Gemini API."):"No key saved."}
+async function keyTest(){const out=$("#keyTestOut");const key=getKey();
+ if(!key){out.className="badTxt";out.textContent="No key saved - paste one above and Save first.";return}
+ out.className="";out.textContent="Testing...";const lines=[];
+ for(const m of TEXT_CHAIN){let r;
+  try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:"hi"}]}]})})}
+  catch(e){lines.push(m+": network error");break}
+  if(r.status===200){lines.push(m+": OK - the key works");break}
+  if(r.status===429)lines.push(m+": quota over (429) - trying the next model");
+  else if(r.status===404)lines.push(m+": model retired/unavailable (404) - trying the next model");
+  else if(r.status===503)lines.push(m+": model busy (503) - trying the next model");
+  else{lines.push(m+": HTTP "+r.status+" - the key looks invalid or unauthorised");break}}
+ out.textContent=lines.join(" · ");out.className=lines.some(l=>/the key works/.test(l))?"okTxt":"badTxt";
+ sysLine("Key test: "+lines.join(" | "))}
+function refreshFp(){const el=$("#fpState"),cure=$("#fpCure");if(!el)return;
+ const fp=fpState();
+ el.textContent="Permission: "+(fp.granted?"granted":"not granted")+" · Service: "+(fp.bound?"bound":"NOT bound");
+ cure.textContent=fp.bound?"Full Power is working - Kyros can read and drive other apps' screens.":
+  fp.granted?"Cure: the permission is granted but the service is not bound (common after a restart on Samsung). In Accessibility, turn Kyros Full Power OFF and then ON again - the service will bind.":
+  "Turn Kyros Full Power Control ON once: tap the button below, then Installed apps > Kyros Full Power Control > ON."}
+function openSettings(){$("#setPanel").style.display="block";document.body.style.overflow="hidden";refreshKeyState();refreshFp();refreshOrbRow();refreshMic();
+ syncVoicePickers();
+ $("#setPanel").scrollTop=0;setOpen=true;lastFocus=document.activeElement;refreshSecVals();$("#secKey").open=!getKey();try{$("#setClose").focus({preventScroll:true})}catch(e){}}
+function closeSettings(){$("#setPanel").style.display="none";document.body.style.overflow="";setOpen=false;try{(lastFocus&&lastFocus.focus?lastFocus:$("#gearBtn")).focus({preventScroll:true})}catch(e){}}
+$("#gearBtn").addEventListener("click",openSettings);
+$("#setClose").addEventListener("click",closeSettings);
+$("#keySave").addEventListener("click",()=>{const v=$("#keyInput").value.trim();
+ if(v){saveKey(v);$("#keyInput").value="";sysLine("API key saved on this phone.");$("#sub").textContent="All systems nominal.";flashBtn($("#keySave"),"SAVED ✓")}else flashBtn($("#keySave"),"PASTE A KEY",false);
+ refreshKeyState()});
+$("#keyTest").addEventListener("click",keyTest);
+$("#voiceTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setVoice(b.dataset.v)});
+$("#fpBtn").addEventListener("click",()=>{if(window.KyrosControl&&KyrosControl.openControlSettings){try{KyrosControl.openControlSettings()}catch(e){}}});
+$("#orbSw").addEventListener("click",orbToggle);
+$("#orbPermBtn").addEventListener("click",()=>{if(window.KyrosOrb&&KyrosOrb.openOverlaySettings){try{KyrosOrb.openOverlaySettings()}catch(e){}}});
+/* Self Check - ONE code path, two entry points (v2.1): the Settings
+   button below and the reactor long-press. Every line goes to the
+   terminal via sysLine; when Settings is open the same lines also
+   land in #selfOut. */
+let selfBusy=false;
+async function runSelfCheck(){
+ if(selfBusy)return;selfBusy=true;
+ try{
+ const out=$("#selfOut");out.textContent="";
+ const P=(t,st)=>{sysLine(t);const d=document.createElement("div");d.textContent=t;if(st)d.className=st==="ok"?"okTxt":"badTxt";out.appendChild(d)};
+ P("SELF CHECK running...");
+ const k=getKey();P("API key: "+(k?"saved (••••"+k.slice(-4)+")":"NOT saved - add it above"),k?"ok":"bad");
+ let mic=false;if(window.KyrosSettings&&KyrosSettings.micGranted){try{mic=!!KyrosSettings.micGranted()}catch(e){}}
+ P("Microphone permission: "+(mic?"granted":"NOT granted - tap the MIC chip in the header to allow it"),mic?"ok":"bad");
+ const net=await fetchNativeText("https://geocoding-api.open-meteo.com/v1/search?name=Deoria&count=1&language=en&format=json");
+ P("Internet: "+(net?"reachable":"NOT reachable"),net?"ok":"bad");
+ const fp=fpState();
+ P("Full Power: permission "+(fp.granted?"granted":"not granted")+" · service "+(fp.bound?"bound":"NOT bound"),fp.bound?"ok":"bad");
+ P("Tools: "+TOOL_DEFS.length+" registered");
+ if(window.KyrosOrb)P("Floating orb: permission "+(KyrosOrb.canDrawOverlays()?"granted":"not granted")+" · "+(KyrosOrb.getEnabled()?"on":"off"));
+ P("Wake word: not available in this app. Reactor: tap = connect / stop, double-tap = disconnect, long-press = this Self Check.");
+ P("SELF CHECK done.");refreshChips();
+ }finally{selfBusy=false}}
+$("#selfBtn").addEventListener("click",runSelfCheck);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshMic();if($("#setPanel").style.display!=="none"){refreshFp();refreshOrbRow()}}});
+
+/* ================================================================
+   TAIL COMPLETED BY BUILDER — Prince's paste ended mid-line in the Self Check handler; everything below this marker was reconstructed from the surviving code's own call sites and the v1.8 equivalents.
+   ================================================================ */
+
+/* Variables the surviving code assigns/reads but never declared:
+   playAn (playback analyser, ensurePlayCtx/playAudioChunk), micLvl +
+   micAt (latest mic level + when, noteMicLevel), lastFocus (the
+   element to refocus when Settings closes) and lvCur (voiceFrame's
+   smoothed reactor level). */
+let playAn=null,micLvl=0,micAt=0,lastFocus=null,lvCur=0;
+
+/* flashBtn: brief "it worked" feedback on a Settings button - swaps
+   its label for 1.6 s and paints it green via the .done class from
+   his v2.0 CSS, unless ok===false (a "nothing to save" nudge). */
+function flashBtn(btn,txt,ok){if(!btn)return;const old=btn.textContent;btn.textContent=txt;
+ if(ok!==false)btn.classList.add("done");
+ setTimeout(()=>{btn.textContent=old;btn.classList.remove("done")},1600)}
+
+/* refreshChips: the v2.0 status surface. The header chips (#micLine,
+   #keyChip, #fpChip), the Settings section dots (#dotKey, #dotFp,
+   #dotOrb) and the section value labels (#svKey, #svFp,
+   #svVoice, #svOrb) all read the SAME real states here, so
+   the header and Settings can never disagree. refreshMic() (the 4 s
+   timer, the visibility return, openSettings) funnels into this, and
+   refreshSecVals() - called by openSettings - is the same refresh. */
+function setChip(el,s,label){if(!el)return;el.dataset.s=s;
+ const t=el.childNodes&&el.childNodes[1];if(t)t.textContent=label}
+function setDot(el,s){if(el)el.dataset.s=s}
+function setSv(el,txt){if(el)el.textContent=txt}
+function refreshChips(){
+ let mic=false;if(window.KyrosSettings&&KyrosSettings.micGranted){try{mic=!!KyrosSettings.micGranted()}catch(e){}}
+ setChip($("#micLine"),mic?"ok":"warn","MIC");
+ const k=getKey();
+ setChip($("#keyChip"),k?"ok":"bad","KEY");
+ setDot($("#dotKey"),k?"ok":"bad");
+ setSv($("#svKey"),k?("SAVED ••••"+k.slice(-4)):"NOT SAVED");
+ const fp=fpState();
+ setChip($("#fpChip"),fp.bound?"ok":fp.granted?"warn":"bad","POWER");
+ setDot($("#dotFp"),fp.bound?"ok":fp.granted?"warn":"bad");
+ setSv($("#svFp"),fp.bound?"ON":fp.granted?"NOT BOUND":"OFF");
+ setSv($("#svVoice"),VOICE.toUpperCase());
+ let orbS="off",orbT="NOT AVAILABLE";
+ if(window.KyrosOrb&&KyrosOrb.canDrawOverlays){const g=KyrosOrb.canDrawOverlays(),on=KyrosOrb.getEnabled();
+  orbS=on&&g?"ok":g?"off":"warn";orbT=on?(g?"ON":"NO PERMISSION"):"OFF"}
+ setDot($("#dotOrb"),orbS);setSv($("#svOrb"),orbT);
+ renderCoreSub()}
+function refreshSecVals(){refreshChips()}
+
+/* voiceFrame: the v2.0 voice-reactive reactor, called every animation
+   frame from loop() (inside a try/catch there). While Kyros speaks,
+   the level comes from the playback analyser (playAn); while he
+   listens, from the latest mic level (micLvl/micAt, fed by
+   noteMicLevel); otherwise it decays to 0. The smoothed level lands
+   on the .rx element's --lv custom property, and body[data-mode]
+   follows uiMode() - his CSS keys the speaking ring colour on it. */
+function voiceFrame(){
+ let target=0;
+ if(speakingNow()&&playAn){try{const arr=new Uint8Array(playAn.fftSize);playAn.getByteTimeDomainData(arr);
+   let acc=0;for(let i=0;i<arr.length;i++){const v=(arr[i]-128)/128;acc+=v*v}
+   target=Math.min(1,Math.sqrt(acc/arr.length)*3)}catch(e){target=0}}
+ else if(state==="live"&&Date.now()-micAt<350)target=Math.min(1,micLvl*1.6);
+ lvCur+=(target-lvCur)*(target>lvCur?0.45:0.12);
+ if(lvCur<0.003&&target===0)lvCur=0;
+ const rx=$("#rx");if(rx)rx.style.setProperty("--lv",lvCur.toFixed(3));
+ const mode=uiMode();if(document.body.dataset.mode!==mode)document.body.dataset.mode=mode}
+
+/* Fixes for controls his markup ships but the paste never wired:
+   the terminal CLEAR button and the KEY / POWER header chips are
+   real <button>s with 44 px touch areas (his v2.0 CSS), so they act:
+   CLEAR empties the terminal; the chips open Settings on their own
+   section. Nothing else about them changes. */
+$("#clrBtn").addEventListener("click",()=>{clearLog();sysLine("Terminal cleared.")});
+$("#keyChip").addEventListener("click",()=>{openSettings();$("#secKey").open=true});
+$("#fpChip").addEventListener("click",()=>{openSettings();$("#secFp").open=true});
+
+
+/* ================= VIEWER EDITION: first-run setup =================
+   Shown ONCE, on the very first launch, before the boot greeting:
+   the boot sequence below waits for finishSetup(). The flag lives
+   in localStorage (kyros_setup_done); once set, this never shows
+   again. Every answer lands in the SAME stores Settings uses (name
+   -> kyros_user_name, key -> saveKey(), voice -> setVoice()), so
+   setup and Settings can never disagree. v1.1: SIX steps, no Skip
+   anywhere, the key (and the name) are required, no theme step. */
+let setupStepNow=0,setupResolver=null;
+const SETUP_TOTAL=6;
+function setupShow(n){setupStepNow=n;
+ document.querySelectorAll(".setupStep").forEach(d=>d.classList.toggle("on",+d.dataset.step===n));
+ const lbl=$("#setupStepLbl");if(lbl)lbl.textContent="STEP "+(n+1)+" OF "+SETUP_TOTAL;
+ const p=$("#setupPanel");if(p)p.scrollTop=0}
+function openSetup(){const p=$("#setupPanel");if(!p)return false;
+ p.style.display="block";document.body.style.overflow="hidden";setOpen=true;
+ const nm=$("#suName");if(nm)nm.value=USER_NAME||"";
+ syncVoicePickers();setupShow(0);return true}
+function waitSetup(){return new Promise(r=>{setupResolver=r})}
+function finishSetup(){LS.set("kyros_setup_done","1");
+ const p=$("#setupPanel");if(p)p.style.display="none";
+ document.body.style.overflow="";setOpen=false;
+ sysLine("Setup complete. Welcome, "+userName()+".");
+ if(setupResolver){const r=setupResolver;setupResolver=null;r()}}
+$("#suBegin").addEventListener("click",()=>setupShow(1));
+$("#suNameNext").addEventListener("click",()=>{const v=$("#suName").value.trim();if(!v){const h=$("#suNameHint");if(h)h.style.display="block";return}setUserName(v);setupShow(2)});
+$("#suKeyNext").addEventListener("click",()=>{const v=$("#suKey").value.trim();if(!v){const h=$("#suKeyHint");if(h)h.style.display="block";return}saveKey(v);$("#suKey").value="";sysLine("API key saved on this phone.");setupShow(3)});
+$("#suVoiceTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setVoice(b.dataset.v)});
+$("#suVoiceNext").addEventListener("click",()=>setupShow(4));
+$("#suFpBtn").addEventListener("click",()=>{if(window.KyrosControl&&KyrosControl.openControlSettings){try{KyrosControl.openControlSettings()}catch(e){}}});
+$("#suFpNext").addEventListener("click",()=>setupShow(5));
+$("#suMicBtn").addEventListener("click",()=>{if(window.KyrosSettings&&KyrosSettings.requestMic){try{KyrosSettings.requestMic()}catch(e){}}});
+$("#suDone").addEventListener("click",finishSetup);
+
+/* ================= ADDITIONS: auto-boot on open =================
+   No START button: his boot sequence (reactor segments lighting one
+   by one + the greeting typewriter) runs by itself when the app
+   opens. Nothing blocks the main screen; connecting is a reactor tap. */
+(async function boot(){
+ if(LS.get("kyros_setup_done","")!=="1"&&openSetup())await waitSetup();
+ syncVoicePickers();
+ refreshMic();refreshKeyState();renderCoreSub();coreTick();
+ for(let i=0;i<10;i++){sg[i].classList.add("boot");await sleep(70)}
+ await sleep(250);sg.forEach(s=>s.classList.remove("boot"));
+ const h=new Date().getHours(),gr=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+ $("#g1").textContent="";$("#sub").textContent="";
+ await type($("#g1"),gr+", ");await type($("#g2"),userName()+".");
+ const key=getKey();const fp=fpState();const flags=[];
+ if(!key)flags.push("No API key saved - add it in Settings.");
+ if(!fp.bound)flags.push("Full Power is not bound yet.");
+ await type($("#sub"),flags.length?flags.join(" "):"All systems nominal.",14);
+ sysLine("Kyros online. "+TOOL_DEFS.length+" tools ready. Tap the reactor to connect.");
+ if(!key)sysLine("No Gemini API key is saved. Add it in Settings (the gear, top right) - Kyros cannot connect without it.");
+ else if(!fp.bound)sysLine(fp.granted?"Full Power is granted but NOT bound - in Accessibility, turn Kyros Full Power OFF and ON again to bind it.":"Full Power is off - screen-control tools will explain the one-time step when they are used.");
+ refreshOrbRow();refreshChips();
+})();
+
+/* Test hook (used by hidden-build/harness_v200.js): exposes only
+   session state - no keys, no actions. */
+window.__jarvisTest={state:function(){return state},setupDone:function(){return setupDone},tools:function(){return TOOL_DEFS.length},voice:function(){return VOICE},
+playing:function(){return liveSources.length},boost:function(){return Date.now()<gateBoostUntil},
+discard:function(){return discardTurn},speaking:function(){return speakingNow()},
+coreSub:function(){const e=$("#coreSub");return e?e.textContent:""},setFace:function(f){coreFace=f;renderCoreSub()},
+/* v2.4 hooks: the two system-text variants, and the live-chat
+   receiver - the harness feeds it the same events the native
+   watcher pushes (through window.__jarvisLiveEvent). */
+sysLive:function(){return buildSystemText(false)},sysFull:function(){return buildSystemText(true)},
+liveOn:function(){return liveChat.on},liveInjected:function(){return liveChat.injected},
+liveStart:function(a){return liveChatStart(a)},liveStop:function(){return liveChatStop("test stop")},
+liveEvent:function(ev){liveNativeEvent(ev)},livePending:function(){return liveChat.pending.length},
+/* viewer-edition hooks: the first-run setup, for harness_viewer_setup.js */
+setupShown:function(){const p=$("#setupPanel");return !!(p&&p.style.display==="block")},setupStep:function(){return setupStepNow},userName:function(){return userName()},setupDoneFlag:function(){return LS.get("kyros_setup_done","")==="1"}};
+
+</script>
+
+<script src="js/kyros_brain.js"></script>
+<script>
+/* ===== KYROS: wake word wiring =====
+   window.onKyrosWakeWord() is called by the native KyrosWakeWordService
+   when the user says "Kyros" or "Hey Kyros". It switches the reactor to
+   Listening state and opens the voice path so the spoken command is
+   captured immediately. */
+function onKyrosWakeWord(){
+  document.body.setAttribute("data-ww","listening");
+  const chip=$("#wwLine");
+  if(chip){chip.dataset.s="on";const i=chip.firstElementChild;if(i)i.style.background="#20C8F5";const t=chip.childNodes[1];if(t)t.textContent="WAKE";}
+  /* Delegate to the client-side brain so the voice capture path starts. */
+  if(window.KyrosBrain && typeof window.KyrosBrain.onWakeWord === "function"){
+    window.KyrosBrain.onWakeWord();
+  }
+  if(state==="idle"&&!chatBusy){retriedPlain=false;connect()}
+  else if(state==="live"){sysLine("Wake word heard - I am listening.")}
+}
+function wwToggle(){
+  const chip=$("#wwLine");
+  if(!chip)return;
+  const on=chip.dataset.s==="on";
+  chip.dataset.s=on?"off":"on";
+  const i=chip.firstElementChild;if(i)i.style.background=on?"#7b8f95":"#20C8F5";
+  const t=chip.childNodes[1];if(t)t.textContent="WAKE";
+  sysLine(on?"Background wake-word listening off.":"Background wake-word listening on. Say 'Kyros' or 'Hey Kyros'." );
+}
+$("#wwLine").addEventListener("click",wwToggle);
+
+/* wire the wake chip into refreshChips so it survives redraws */
+const _refreshChips=refreshChips;
+refreshChips=function(){
+  _refreshChips();
+  const chip=$("#wwLine");
+  if(chip){const on=chip.dataset.s==="on";setChip(chip,on?"on":"off",on?"WAKE":"WAKE");setDot($("#dotOrb"),on?"ok":"off");}
+};
+</script>
+</body>
+</html>

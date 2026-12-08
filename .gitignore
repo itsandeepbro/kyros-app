@@ -1,0 +1,15 @@
+node_modules/
+package-lock.json
+android/app/build/
+android/.gradle/
+android/gradle/
+android/gradlew.bat
+*.apk
+*.db
+*.db-wal
+*.db-shm
+.ENV
+.env
+*.log
+.DS_Store
+www/index.html.bak
