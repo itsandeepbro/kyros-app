@@ -1,8 +1,6 @@
 node_modules/
-package-lock.json
 android/app/build/
 android/.gradle/
-android/gradle/
 android/gradlew.bat
 *.apk
 *.db
