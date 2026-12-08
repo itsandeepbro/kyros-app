@@ -30,6 +30,7 @@ jobs:
         with:
           sdk-version: "33"
           build-tools-version: "33.0.2"
+          cache-disabled: "true"
 
       - name: Install Capacitor dependencies
         run: npm ci
