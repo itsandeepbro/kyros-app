@@ -25,17 +25,17 @@ public class KyrosAccessibilityService extends AccessibilityService {
     private static KyrosAccessibilityService instance;
 
     public static boolean typeText(String text) {
-        if (instance != null) return instance.typeText(text);
+        if (instance != null) return instance.doTypeText(text);
         return false;
     }
 
     public static boolean pressKey(String key) {
-        if (instance != null) return instance.pressKey(key);
+        if (instance != null) return instance.doPressKey(key);
         return false;
     }
 
     public static String readScreen() {
-        if (instance != null) return instance.readScreen();
+        if (instance != null) return instance.doReadScreen();
         return "";
     }
 
@@ -82,7 +82,7 @@ public class KyrosAccessibilityService extends AccessibilityService {
     }
 
     /* ---------- read screen ---------- */
-    public String readScreen() {
+    public String doReadScreen() {
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) {
             lastScreenText = "";
@@ -219,7 +219,7 @@ public class KyrosAccessibilityService extends AccessibilityService {
     }
 
     /* ---------- type ---------- */
-    public boolean typeText(String text) {
+    public boolean doTypeText(String text) {
         AccessibilityNodeInfo source = getSource();
         if (source == null) return false;
         Bundle args = new Bundle();
@@ -230,7 +230,7 @@ public class KyrosAccessibilityService extends AccessibilityService {
     }
 
     /* ---------- press key ---------- */
-    public boolean pressKey(String key) {
+    public boolean doPressKey(String key) {
         switch (key) {
             case "back": return performGlobalAction(GLOBAL_ACTION_BACK);
             case "home": return performGlobalAction(GLOBAL_ACTION_HOME);
