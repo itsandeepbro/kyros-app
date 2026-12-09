@@ -220,12 +220,18 @@ public class KyrosAccessibilityService extends AccessibilityService {
 
     /* ---------- type ---------- */
     public boolean doTypeText(String text) {
-        AccessibilityNodeInfo source = getSource();
-        if (source == null) return false;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return false;
+        AccessibilityNodeInfo source = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+        if (source == null) {
+            root.recycle();
+            return false;
+        }
         Bundle args = new Bundle();
         args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
         boolean ok = source.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
         source.recycle();
+        root.recycle();
         return ok;
     }
 
@@ -235,7 +241,7 @@ public class KyrosAccessibilityService extends AccessibilityService {
             case "back": return performGlobalAction(GLOBAL_ACTION_BACK);
             case "home": return performGlobalAction(GLOBAL_ACTION_HOME);
             case "recents": return performGlobalAction(GLOBAL_ACTION_RECENTS);
-            case "notifications": return performGlobalAction(GLOBAL_ACTION_NOTIFICATION_PANEL);
+            case "notifications": return performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
             case "lock": return performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
             default: return false;
         }
