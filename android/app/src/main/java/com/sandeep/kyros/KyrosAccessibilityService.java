@@ -1,7 +1,6 @@
 package com.sandeep.kyros;
 
 import android.accessibilityservice.AccessibilityService;
-import android.accessibilityservice.GestureResultCallback;
 import android.accessibilityservice.GestureDescription;
 import android.content.Intent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -23,6 +22,7 @@ public class KyrosAccessibilityService extends AccessibilityService {
 
     public static String lastScreenText = "";
     public static boolean bound = false;
+    private static KyrosAccessibilityService instance;
 
     public static boolean typeText(String text) {
         if (instance != null) return instance.typeText(text);
@@ -59,14 +59,16 @@ public class KyrosAccessibilityService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+        instance = this;
         bound = true;
         Log.i(TAG, "Kyros Full Power bound");
     }
 
     @Override
-    public void onUnbind(Intent intent, boolean removedFromRecents, int flags) {
-        super.onUnbind(intent, removedFromRecents, flags);
+    public boolean onUnbind(Intent intent) {
+        instance = null;
         bound = false;
+        return super.onUnbind(intent);
     }
 
     @Override
@@ -163,18 +165,15 @@ public class KyrosAccessibilityService extends AccessibilityService {
     }
 
     private AccessibilityNodeInfo findByPoint(AccessibilityNodeInfo node, float x, float y) {
-        // x, y are percentages 0-100
+        // x, y are percentages 0-100 of the screen bounds
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) return null;
-        int width = root.getBoundsInScreen().width();
-        int height = root.getBoundsInScreen().height();
-        int cx = root.getBoundsInScreen().centerX();
-        int cy = root.getBoundsInScreen().centerY();
-        int w = root.getBoundsInScreen().width();
-        int h = root.getBoundsInScreen().height();
-        Path path = new Path();
-        path.moveTo(cx, cy);
-        switch (direction) {
+        android.graphics.Rect bounds = new android.graphics.Rect();
+        root.getBoundsInScreen(bounds);
+        int px = bounds.left + Math.round(bounds.width() * x / 100f);
+        int py = bounds.top + Math.round(bounds.height() * y / 100f);
+        AccessibilityNodeInfo found = findPoint(root, px, py);
+        return found;
     }
 
     private AccessibilityNodeInfo findPoint(AccessibilityNodeInfo node, int px, int py) {
@@ -213,7 +212,7 @@ public class KyrosAccessibilityService extends AccessibilityService {
             default: root.recycle(); return false;
         }
         GestureDescription.Builder gb = new GestureDescription.Builder();
-        gb.addStroke(new GestureDescription.StrokeDescription(path, 0, 300, null, new GestureResultCallback() {}, null));
+        gb.addStroke(new GestureDescription.StrokeDescription(path, 0, 300));
         boolean ok = dispatchGesture(gb.build(), null, null);
         root.recycle();
         return ok;

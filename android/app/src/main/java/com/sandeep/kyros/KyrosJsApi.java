@@ -10,8 +10,6 @@ import android.webkit.WebView;
 import android.os.BatteryManager;
 import java.util.Locale;
 
-import java.util.Locale;
-
 /**
  * KyrosJsApi
  * ----------
@@ -146,8 +144,8 @@ public class KyrosJsApi {
         try {
             android.content.IntentFilter ifilter = new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED);
             android.content.Intent batteryStatus = context.registerReceiver(null, ifilter);
-            int level = batteryStatus.getIntExtra(BatteryManager.BATTERY_LEVEL, -1);
-            int scale = batteryStatus.getIntExtra(BatteryManager.BATTERY_SCALE, -1);
+            int level = batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
             return scale > 0 ? (level * 100 / scale) : -1;
         } catch (Exception e) {
             return -1;
@@ -170,8 +168,8 @@ public class KyrosJsApi {
     }
     @JavascriptInterface
     public boolean accessibilityGranted() {
-        android.accessibilityservice.AccessibilityManager am =
-                (android.accessibilityservice.AccessibilityManager) context.getSystemService(Context.ACCESSIBILITY_SERVICE);
+        android.view.accessibility.AccessibilityManager am =
+                (android.view.accessibility.AccessibilityManager) context.getSystemService(Context.ACCESSIBILITY_SERVICE);
         return am != null && am.isEnabled();
     }
     @JavascriptInterface
@@ -180,11 +178,11 @@ public class KyrosJsApi {
     }
     @JavascriptInterface
     public boolean tap(String text, float x, float y) {
-        return com.sandeep.kyros.KyrosAccessibilityService.tap(text, x, y);
+        return com.sandeep.kyros.KyrosAccessibilityService.click(text, x, y);
     }
     @JavascriptInterface
     public boolean swipe(String direction) {
-        return com.sandeep.kyros.KyrosAccessibilityService.swipe(direction);
+        return com.sandeep.kyros.KyrosAccessibilityService.scroll(direction);
     }
     @JavascriptInterface
     public boolean pressKey(String key) {
@@ -309,12 +307,12 @@ public class KyrosJsApi {
     }
     @JavascriptInterface
     public void tap(String id, String text, float x, float y) {
-        boolean ok = com.sandeep.kyros.KyrosAccessibilityService.tap(text, x, y);
+        boolean ok = com.sandeep.kyros.KyrosAccessibilityService.click(text, x, y);
         actionResult(id, ok, ok ? "tapped" : "tap failed");
     }
     @JavascriptInterface
     public void swipe(String id, String direction) {
-        boolean ok = com.sandeep.kyros.KyrosAccessibilityService.swipe(direction);
+        boolean ok = com.sandeep.kyros.KyrosAccessibilityService.scroll(direction);
         actionResult(id, ok, ok ? "swiped" : "swipe failed");
     }
     @JavascriptInterface
