@@ -175,9 +175,10 @@
 
     lines.forEach(function (raw) {
       var line = raw.replace(/\s+$/, "");
-      if (/^\u0000FENCE\d+\u0000$/.test(line.trim())) {
+      var fenceSlot = /^\u0000FENCE(\d+)\u0000$/.exec(line.trim());
+      if (fenceSlot) {
         flushPara(); closeList();
-        out.push(line.trim());
+        out.push('<div class="fence-slot" data-fence="' + fenceSlot[1] + '"></div>');
         return;
       }
       if (!line.trim()) { flushPara(); closeList(); return; }
@@ -214,24 +215,22 @@
     bubble.innerHTML = parsed.html;
 
     // Replace fence placeholders with real <pre> or mark sculta mount points.
-    var nodes = $$("p", bubble).filter(function (p) { return /^\u0000FENCE\d+\u0000$/.test(p.textContent.trim()); });
+    var nodes = $$(".fence-slot", bubble);
     var scultaJobs = [];
-    nodes.forEach(function (p) {
-      var m = /^\u0000FENCE(\d+)\u0000$/.exec(p.textContent.trim());
-      if (!m) return;
-      var fence = parsed.fences[+m[1]];
-      if (!fence) return;
+    nodes.forEach(function (slot) {
+      var fence = parsed.fences[+slot.getAttribute("data-fence")];
+      if (!fence) { slot.remove(); return; }
       if (fence.lang === "sculta") {
         var holder = document.createElement("div");
         holder.className = "sculta-holder";
-        p.replaceWith(holder);
+        slot.replaceWith(holder);
         scultaJobs.push({ holder: holder, code: fence.code });
       } else {
         var pre = document.createElement("pre");
         var codeEl = document.createElement("code");
         codeEl.textContent = fence.code;
         pre.appendChild(codeEl);
-        p.replaceWith(pre);
+        slot.replaceWith(pre);
       }
     });
 

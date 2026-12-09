@@ -314,7 +314,7 @@ async function compileBriefing(store){
   var meta = {date:day,news:0,tasks:0,github:false};
 
   try{
-    var search = await execTool("google_search",{query:"artificial intelligence and technology news today",max_results:6});
+    var search = await execTool("google_search",{query:"artificial intelligence technology and CBSE Class 10 board exam news today",max_results:6});
     if(search.ok){
       var text = search.text||"";
       if(text) lines.push(text.slice(0,1800));

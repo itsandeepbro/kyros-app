@@ -167,17 +167,23 @@
     group.add(a);
   }
 
-  function evaluate(node, env) {
+  function evaluate(node, env, cache) {
+    cache = cache || {};
     if (!node) return null;
     if (node.type === "num" || node.type === "str") return node.v;
     if (node.type === "var") {
       if (!(node.name in env)) throw new Error("Unknown variable '" + node.name + "'");
-      return env[node.name];
+      var raw = env[node.name];
+      if (raw && raw.type) {
+        if (!(node.name in cache)) cache[node.name] = evaluate(raw, env, cache);
+        return cache[node.name];
+      }
+      return raw;
     }
     if (node.type === "array") return node.items.map(function (it) { return evaluate(it, env); });
     if (node.type === "call") {
       var name = node.name;
-      var args = node.args.map(function (a) { return evaluate(a, env); });
+      var args = node.args.map(function (a) { return evaluate(a, env, cache); });
       switch (name) {
         case "box": {
           var w = +args[0] || 1, d = +args[1] || 1, h = +args[2] || 1;
@@ -237,7 +243,8 @@
 
   function build(code) {
     var parsed = parse(code);
-    var root = evaluate(parsed.result, parsed.env);
+    var cache = {};
+    var root = evaluate(parsed.result, parsed.env, cache);
     if (!root) throw new Error("No model expression found");
     var sceneRoot = new V.Group();
     sceneRoot.add(root);
