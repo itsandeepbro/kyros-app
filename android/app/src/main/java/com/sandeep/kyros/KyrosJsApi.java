@@ -31,7 +31,7 @@ public class KyrosJsApi {
     private boolean ttsReady = false;
 
     public interface WakeWordCallback {
-        void onWakeWord();
+        void onWakeWord(String phrase);
     }
     public static WakeWordCallback onWakeWord;
 
@@ -42,8 +42,10 @@ public class KyrosJsApi {
         instance = this;
         KyrosWakeWordService.onWakeWord = new KyrosWakeWordService.WakeWordCallback() {
             @Override
-            public void onWakeWord() {
-                postToWebview("window.onKyrosWakeWord && window.onKyrosWakeWord();");
+            public void onWakeWord(String phrase) {
+                String safe = phrase == null ? "" : phrase.toLowerCase(Locale.ROOT)
+                        .replace("\\", " ").replace("'", " ").replace("\n", " ").replace("\r", " ");
+                postToWebview("window.onKyrosWakeWord && window.onKyrosWakeWord('" + safe + "');");
             }
         };
         initTts();

@@ -47,7 +47,7 @@ public class KyrosWakeWordService extends Service implements RecognitionListener
     private static KyrosWakeWordService instance;
 
     public interface WakeWordCallback {
-        void onWakeWord();
+        void onWakeWord(String phrase);
     }
     public static WakeWordCallback onWakeWord;
 
@@ -61,7 +61,12 @@ public class KyrosWakeWordService extends Service implements RecognitionListener
         instance = this;
         SharedPreferences sp = getSharedPreferences("kyros_prefs", MODE_PRIVATE);
         enabled = sp.getBoolean("wake_word_enabled", true);
-        startForeground(NOTIF_ID, makeNotification());
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIF_ID, makeNotification(),
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+        } else {
+            startForeground(NOTIF_ID, makeNotification());
+        }
         acquireWakeLock();
         if (enabled) startListening();
     }
@@ -116,7 +121,12 @@ public class KyrosWakeWordService extends Service implements RecognitionListener
 
     private void updateNotification() {
         try {
+            if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIF_ID, makeNotification(),
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+        } else {
             startForeground(NOTIF_ID, makeNotification());
+        }
         } catch (Exception e) { Log.w(TAG, "notif update", e); }
     }
 
@@ -200,13 +210,10 @@ public class KyrosWakeWordService extends Service implements RecognitionListener
         if (matches == null) return;
         for (String m : matches) {
             String norm = m.trim().toLowerCase(Locale.ROOT).replaceAll("[,.!?;:\"()]+", " ");
-            if (norm.contains("kyros") || norm.contains("hey kyros")) {
+            if (norm.contains("kyros") || norm.contains("hey kyros") || norm.contains("arise")) {
                 Log.d(TAG, "WAKE WORD heard: " + m);
                 playChime();
-                injectWakeWord();
-                if (onWakeWord != null) {
-                    onWakeWord.onWakeWord();
-                }
+                fireWakeWord(m);
                 return;
             }
         }
@@ -219,10 +226,10 @@ public class KyrosWakeWordService extends Service implements RecognitionListener
         if (matches == null) return;
         for (String m : matches) {
             String norm = m.trim().toLowerCase(Locale.ROOT).replaceAll("[,.!?;:\"()]+", " ");
-            if (norm.contains("kyros") || norm.contains("hey kyros")) {
+            if (norm.contains("kyros") || norm.contains("hey kyros") || norm.contains("arise")) {
                 Log.d(TAG, "WAKE WORD (partial) heard: " + m);
                 playChime();
-                injectWakeWord();
+                fireWakeWord(m);
                 return;
             }
         }
@@ -232,10 +239,20 @@ public class KyrosWakeWordService extends Service implements RecognitionListener
     public void onEvent(int eventType, Bundle params) { /* no-op */ }
 
     /* ---------- inject into WebView ---------- */
-    private void injectWakeWord() {
+    private void fireWakeWord(String phrase) {
+        if (onWakeWord != null) {
+            onWakeWord.onWakeWord(phrase);
+        } else {
+            injectWakeWord(phrase);
+        }
+    }
+
+    private void injectWakeWord(String phrase) {
         KyrosJsApi api = KyrosJsApi.getInstance();
         if (api != null) {
-            api.postToWebview("window.onKyrosWakeWord && window.onKyrosWakeWord();");
+            String safe = phrase == null ? "" : phrase.toLowerCase(Locale.ROOT)
+                    .replace("\\", " ").replace("'", " ").replace("\n", " ").replace("\r", " ");
+            api.postToWebview("window.onKyrosWakeWord && window.onKyrosWakeWord('" + safe + "');");
         } else {
             Log.w(TAG, "KyrosJsApi not ready - wake word drop deferred");
         }

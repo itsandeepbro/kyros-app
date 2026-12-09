@@ -35,9 +35,10 @@ jobs:
         run: |
           cd android
           gradle assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Kyros-v2.0.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kyros-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Kyros-v2.0-apk
+          path: Kyros-v2.0.apk
